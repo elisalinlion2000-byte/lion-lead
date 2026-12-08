@@ -199,8 +199,7 @@ body.task-mode #tkFab{display:flex}
 .tk-list li{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px dashed #EAD6C0;font-size:16px;color:#222;line-height:1.45}
 .tk-list li:last-child{border-bottom:0}
 .tk-ic{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #E8C9A6;color:#C9A27A;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:-1px;box-sizing:border-box}
-.tk-list li.ok .tk-ic{background:#2E9E5B;border-color:#2E9E5B;color:#fff}
-.tk-list li.ok .tk-tx{color:#999}
+
 .tk-prog{font-style:normal;color:#E87722;font-size:14px;margin-left:4px}
 .tk-done{display:none;margin-top:10px;text-align:center;font-size:16px;font-weight:700;color:#2E9E5B}
 .tk-card.all .tk-done{display:block}
@@ -891,7 +890,7 @@ function tkCheck(){
   const t = TASKS[curTask]; let newly = [];
   document.querySelectorAll('#tkList li').forEach((li, i) => {
     const st = t.steps[i];
-    if (!li.classList.contains('ok') && st.done()) { li.classList.add('ok'); li.querySelector('.tk-ic').textContent = '✓'; newly.push(st.t); }
+    if (!li.classList.contains('ok') && st.done()) { li.classList.add('ok'); newly.push(st.t); }
     const pg = li.querySelector('.tk-prog'); if (pg && st.prog) pg.textContent = li.classList.contains('ok') ? '' : '（' + st.prog() + '）';
   });
   if (newly.length) {
