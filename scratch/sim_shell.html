@@ -200,6 +200,7 @@ body.task-mode #tkFab{display:flex}
 .tk-list li:last-child label{border-bottom:0}
 .tk-list input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#E87722}
 .tk-list input:checked + span{color:#999;text-decoration:line-through}
+.tk-prog{font-style:normal;color:#E87722;font-size:14px;margin-left:4px}
 .tk-done{display:none;margin-top:10px;text-align:center;font-size:16px;font-weight:700;color:#2E9E5B}
 .tk-card.all .tk-done{display:block}
 .tk-btns{display:flex;gap:10px;margin-top:16px}
@@ -402,6 +403,12 @@ function show(name) {
   if (!goingBack && S.screen && S.screen !== name) navHist.push(S.screen);
   S.screen = name;
   syncUrl(name);
+  if (typeof TK !== 'undefined') {
+    TK.seen.add(name);
+    // 任務①：交班總覽／收件一覽表／開票名單「打開看過」就算確認，三份都看過「交班文件無誤」就能按
+    if (curTask === 'task1') { const h = HD3.find(x => x[0] === name); if (h) S.hdChecked[h[1]] = true; }
+    setTimeout(tkCheck, 0);
+  }
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('cur'));
   renderScreen(name);
   document.getElementById('s-' + name).classList.add('cur');
@@ -831,20 +838,76 @@ document.getElementById('btnReset').onclick = () => { rxStore = {}; Object.assig
 let skipN = 0;
 document.getElementById('btnSkip').onclick = () => { skipN++; if (skipN === 1) { S.signed = true; S.productReady = true; } else { S.docOk = true; S.hdChecked['交班總覽'] = true; S.handoverDone = true; } show(S.screen); };
 // ── 工作坊任務：#task1~#task4，每個任務一個 QR code ──
+// 自動追蹤：學員做到就自動打勾（也可以手動點勾當備案）
+const TK = { seen: new Set(), tel: false, emailed: false, dailySaved: false, day3: false, rooms: false, carried: false, rolled: false, order: false, pax: false };
+const seenAll = (arr) => arr.every(n => TK.seen.has(n));
+const HD3 = [['HandoverOverview','交班總覽'],['HdRecv','收件一覽表'],['HdTicket','開票名單']];
 const TASKS = {
   task1: { no: '1', title: '線上交班', start: 'PreTour', preset: null,
     hint: '在【出團前】找到團號 26SKD01BRD-T（經典漫遊金邊吳哥），點「線上交班」。',
-    steps: ['逐一查看交班文件', '完成交班，App 顯示【準備出發】'] },
+    steps: [
+      { t: '逐一查看交班文件：交班總覽、收件一覽表、開票名單', done: () => seenAll(HD3.map(x => x[0])),
+        prog: () => HD3.filter(x => TK.seen.has(x[0])).length + '/3' },
+      { t: '完成交班，App 顯示【準備出發】', done: () => S.handoverDone } ] },
   task2: { no: '2', title: '分房表操作', start: 'Tour', preset: 'Tour',
     hint: '從【帶團中】的團卡點「分房表」開始。',
-    steps: ['切換至【第 3 天】', '填入房號：101、102、103、104、105、106', '輸出分房表', '以 Email 寄送分房表', '切換至【第 4 天】，沿用前一天分房'] },
+    steps: [
+      { t: '切換至【第 3 天】', done: () => TK.day3 },
+      { t: '填入房號：101、102、103、104、105、106', done: () => TK.rooms },
+      { t: '輸出分房表', done: () => TK.seen.has('RoomExtPreview') },
+      { t: '以 Email 寄送分房表', done: () => TK.emailed },
+      { t: '切換至【第 4 天】，沿用前一天分房', done: () => TK.carried } ] },
   task3: { no: '3', title: '團體大表', start: 'Tour', preset: 'Tour',
     hint: '從【帶團中】的團卡點「團體大表」開始。',
-    steps: ['檢視訂單詳細資料', '檢視旅客詳細資料', '撥打電話給旅客', '進行點名'] },
+    steps: [
+      { t: '檢視訂單詳細資料', done: () => TK.order },
+      { t: '檢視旅客詳細資料', done: () => TK.pax },
+      { t: '撥打電話給旅客', done: () => TK.tel },
+      { t: '進行點名', done: () => TK.rolled } ] },
   task4: { no: '4', title: '功能複習', start: 'PreTour', preset: 'Tour',
     hint: '用畫面下方的選單切換【出團前】【帶團中】【回團後】。',
-    steps: ['確認出團前、帶團中、回團後的切換狀態', '下載離線資料', '填寫日報表'] },
+    steps: [
+      { t: '確認出團前、帶團中、回團後的切換狀態', done: () => seenAll(['PreTour','Tour','PostTour']),
+        prog: () => ['PreTour','Tour','PostTour'].filter(n => TK.seen.has(n)).length + '/3' },
+      { t: '下載離線資料', done: () => S.offlineDl },
+      { t: '填寫日報表', done: () => TK.dailySaved || (/^Daily/.test(S.curBack || '') && ['Spot','Restaurant','Hotel','Guide','Transport'].includes(S.screen)) } ] },
 };
+function tkCheck(){
+  if (!curTask) return;
+  // 分房表：目前天數、房號
+  const rx = document.querySelector('#s-RoomExt.cur');
+  if (rx) {
+    const d = parseInt(((rx.querySelector('.rx-daytrig') || {}).textContent || '').match(/第 (\d+) 天/)?.[1] || '1', 10);
+    const r = [...rx.querySelectorAll('.rx-rooms')].find(x => x.style.display !== 'none') || rx.querySelector('.rx-rooms');
+    const vals = r ? [...r.querySelectorAll('.rx-no')].map(x => x.value.trim()) : [];
+    if (d === 3) { TK.day3 = true; if (['101','102','103','104','105','106'].every(v => vals.includes(v))) TK.rooms = true; }
+    const prev = (rxStore[3] || []).map(x => (x.no || '').trim());
+    if (d === 4 && prev.some(Boolean) && prev.every((v, i) => v === (vals[i] || ''))) TK.carried = true;
+  }
+  if (document.getElementById('roOrderSheet')?.classList.contains('show')) TK.order = true;
+  if (document.getElementById('roPaxSheet')?.classList.contains('show')) TK.pax = true;
+  if (S.screen === 'RosterRollcall' && +(document.getElementById('rcIn')?.textContent || 0) > 0) TK.rolled = true;
+  const t = TASKS[curTask]; let newly = [];
+  document.querySelectorAll('#tkList input').forEach((b, i) => {
+    const st = t.steps[i];
+    if (!b.checked && st.done()) { b.checked = true; b.dataset.auto = '1'; newly.push(st.t); }
+    const pg = b.parentNode.querySelector('.tk-prog'); if (pg && st.prog) pg.textContent = b.checked ? '' : '（' + st.prog() + '）';
+  });
+  if (newly.length) {
+    tkRender();
+    const all = [...document.querySelectorAll('#tkList input')].every(b => b.checked);
+    if (all) { document.getElementById('tkGo').textContent = '繼續'; setTimeout(() => document.getElementById('tkOv').classList.add('show'), 700); }
+    else rxToast('✓ 已完成：' + newly[newly.length - 1].replace(/：.*/, ''));
+  }
+}
+document.addEventListener('click', e => {
+  if (!curTask) return;
+  if (e.target.closest('a[href^="tel:"]')) { TK.tel = true; e.preventDefault(); rxToast('📞 撥號中…（模擬）'); }
+  if (e.target.closest('#rxEmailOk')) TK.emailed = true;
+  if (e.target.closest('#dbSave')) TK.dailySaved = true;
+  setTimeout(tkCheck, 60);
+}, true);
+document.addEventListener('input', () => { if (curTask) setTimeout(tkCheck, 60); }, true);
 let curTask = null;
 function taskKey(){ const k = decodeURIComponent(location.hash.replace(/^#/, '')).trim().toLowerCase(); return TASKS[k] ? k : null; }
 function tkRender(){
@@ -860,14 +923,15 @@ function startTask(k){
   document.getElementById('tkNo').textContent = t.no;
   document.getElementById('tkTitle').textContent = t.title;
   document.getElementById('tkHint').textContent = '提示：' + t.hint;
-  document.getElementById('tkList').innerHTML = t.steps.map(x => '<li><label><input type="checkbox"><span>' + x + '</span></label></li>').join('');
+  document.getElementById('tkList').innerHTML = t.steps.map(x => '<li><label><input type="checkbox"><span>' + x.t + '<em class="tk-prog"></em></span></label></li>').join('');
   document.getElementById('tkList').addEventListener('change', tkRender);
   document.getElementById('tkGo').onclick = () => { document.getElementById('tkOv').classList.remove('show'); document.getElementById('tkGo').textContent = '繼續'; };
   document.getElementById('tkRestart').onclick = () => location.reload();   // 網址還是 #taskN，重新整理＝從頭開始
   document.getElementById('tkFab').onclick = () => document.getElementById('tkOv').classList.add('show');
   if (t.preset) applyPreset(t.preset);
   routeMode = 'none';                 // 任務模式下網址固定為 #taskN，不跟著換頁
-  show(t.start); tkRender();
+  show(t.start); tkRender(); tkCheck();
+  setInterval(tkCheck, 800);       // 下載完成等非點擊造成的狀態變化也能抓到
   document.getElementById('tkOv').classList.add('show');
 }
 (function boot(){
