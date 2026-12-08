@@ -4,12 +4,17 @@
 
 線上版（GitHub Pages）：https://elisalinlion2000-byte.github.io/lion-lead/
 
-## 每個功能的獨立連結
+## 工作坊任務連結（各一個 QR code）
 
-- 功能目錄：https://elisalinlion2000-byte.github.io/lion-lead/links.html（可搜尋、一鍵複製連結）
-- 網址格式：`…/lion-lead/#畫面名稱`，例如 `#PreTour`（出團前）、`#Daily1`（日報表）、`#Consent`（同意書）、`#Roster`（團體大表）
-- 直接開帶團中類的連結（日報表、同意書、點名…）會自動把模擬狀態調成「出發前1天18:00 之後」，開交班類連結會調成「已簽約、產品部完成」，打開就看得到該畫面
-- 站內換頁時網址會跟著變，手機的「上一頁」也能用
+| 任務 | 連結 | 起點 |
+|---|---|---|
+| ① 線上交班 | `…/lion-lead/#task1` | 出團前（26SKD01BRD-T 可線上交班） |
+| ② 分房表操作 | `…/lion-lead/#task2` | 帶團中團卡 |
+| ③ 團體大表 | `…/lion-lead/#task3` | 帶團中團卡 |
+| ④ 功能複習 | `…/lion-lead/#task4` | 出團前（已交班、已進入帶團中，用下方選單切換） |
+
+任務模式不顯示頂端控制列；掃碼先出現任務說明卡，右下角按鈕可隨時叫出清單自行打勾，「重新開始」會回到任務起點。
+任務內容在 `scratch/sim_shell.html` 的 `TASKS`。
 
 ## 內容結構
 
@@ -25,7 +30,7 @@
 ```bash
 python3 scratch/gen_pretour.py
 python3 scratch/convert.py
-# 產出：sim/index.html、index.html、links.html（功能目錄清單在 convert.py 的 GROUPS）
+# 產出：sim/index.html、index.html
 ```
 
 本機預覽：用瀏覽器開啟 `sim/index.html` 即可。

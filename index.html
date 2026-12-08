@@ -174,8 +174,8 @@ body.paper .ho-tour{display:none!important}
   .ctl .g.gnav{gap:4px}
   .ctl .g b{font-size:12px}
   .btn{height:28px;padding:0 8px;font-size:12px;border-radius:7px}
-  .btn#btnBack,.btn#btnEntry,.btn#btnReset,.btn#btnLinks{padding:0 7px!important}
-  .btn#btnBack svg,.btn#btnEntry svg,.btn#btnReset svg,.btn#btnLinks svg{width:17px;height:17px}
+  .btn#btnBack,.btn#btnEntry,.btn#btnReset{padding:0 7px}
+  .btn#btnBack svg,.btn#btnEntry svg,.btn#btnReset svg{width:17px;height:17px}
   .sw{width:38px;height:22px}
   .sw::after{width:16px;height:16px;top:3px;left:3px}
   .sw.on::after{left:19px}
@@ -183,6 +183,29 @@ body.paper .ho-tour{display:none!important}
   .overlay .box{width:86vw;max-width:340px}
   #btnSkip{right:6px;bottom:6px}
 }
+/* ── 工作坊任務模式（#task1~#task4）── */
+body.task-mode .ctl, body.task-mode #btnSkip{display:none!important}
+#tkFab{position:fixed;right:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:90;display:none;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(232,119,34,.94);color:#fff;font-size:13px;font-weight:700;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+#tkFab.done{background:#2E9E5B}
+body.task-mode #tkFab{display:flex}
+#tkOv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#tkOv.show{display:flex}
+#tkOv .tk-card{width:100%;max-width:380px;max-height:86dvh;overflow:auto;background:#FFF9F2;border-radius:18px;padding:22px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.tk-head{display:flex;align-items:center;gap:10px}
+.tk-no{flex:none;width:38px;height:38px;border-radius:50%;background:#E87722;color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tk-title{font-size:21px;font-weight:700;color:#13294B}
+.tk-hint{margin:12px 0 4px;font-size:14px;color:#8a5a2b;background:#FDEBD8;border-radius:10px;padding:8px 12px;line-height:1.5}
+.tk-list{list-style:none;margin:10px 0 0;padding:0}
+.tk-list label{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px dashed #EAD6C0;font-size:16px;color:#222;line-height:1.45;cursor:pointer}
+.tk-list li:last-child label{border-bottom:0}
+.tk-list input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#E87722}
+.tk-list input:checked + span{color:#999;text-decoration:line-through}
+.tk-done{display:none;margin-top:10px;text-align:center;font-size:16px;font-weight:700;color:#2E9E5B}
+.tk-card.all .tk-done{display:block}
+.tk-btns{display:flex;gap:10px;margin-top:16px}
+.tk-btns button{flex:1;height:44px;border-radius:10px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+#tkGo{border:0;background:#E87722;color:#fff}
+#tkRestart{border:1.5px solid #E87722;background:#fff;color:#E87722}
 #s-Entry a{color:#222;text-decoration:none}
 #s-Entry a:hover{color:#222}
 #s-Entry .cred{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px 18px}
@@ -1094,7 +1117,7 @@ body.paper .ho-tour{display:none!important}
   <button class="btn" id="btnProd">產品部完成</button>
   <button class="btn" id="btn18">出發前1天18:00</button>
   <button class="btn" id="btn24">回團日24:00</button>
-  <div class="g gnav"><button class="btn" id="btnBack" aria-label="上一步" title="上一步" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn" id="btnEntry" aria-label="回入口（首頁）" title="回入口" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></button><a class="btn" id="btnLinks" href="links.html" aria-label="功能目錄" title="功能目錄（每個功能的獨立連結）" style="display:flex;align-items:center;justify-content:center;padding:0 12px;text-decoration:none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="#E8363D"/><circle cx="4" cy="12" r="1" fill="#E8363D"/><circle cx="4" cy="18" r="1" fill="#E8363D"/></svg></a><button class="btn" id="btnReset" aria-label="重置" title="重置模擬狀態" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v6h-6"/></svg></button></div>
+  <div class="g gnav"><button class="btn" id="btnBack" aria-label="上一步" title="上一步" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn" id="btnEntry" aria-label="回入口（首頁）" title="回入口" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></button><button class="btn" id="btnReset" aria-label="重置" title="重置模擬狀態" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v6h-6"/></svg></button></div>
   </div>
   <button type="button" class="ctl-toggle" id="ctlToggle" aria-label="收合或展開控制列"><span id="ctlArrow">⌃</span> 控制列</button>
 </div>
@@ -2528,6 +2551,8 @@ body.paper .ho-tour{display:none!important}
 </div>
 <button class="gtab" data-go="Mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</button>
 </nav>
+<button type="button" id="tkFab" aria-label="打開任務清單"></button>
+<div id="tkOv" role="dialog" aria-modal="true"><div class="tk-card"><div class="tk-head"><span class="tk-no" id="tkNo"></span><span class="tk-title" id="tkTitle"></span></div><div class="tk-hint" id="tkHint"></div><ul class="tk-list" id="tkList"></ul><div class="tk-done">任務完成，做得好！</div><div class="tk-btns"><button type="button" id="tkRestart">重新開始</button><button type="button" id="tkGo">開始</button></div></div></div>
 <div id="dayBar"><button type="button" id="dbSave">儲存草稿</button><span id="dbSubmit">提交日報表</span></div>
 <div id="rollBar"><span>全部 <b id="rcAll">5</b></span><span>已到 <b id="rcIn">0</b></span><span>未到 <b id="rcOut">5</b></span></div>
 <div id="spotDoneBar"><button type="button" id="ssDone">完成</button></div>
@@ -2717,6 +2742,7 @@ function goBack(){
   goingBack = true; show(to); goingBack = false;
 }
 window.addEventListener('popstate', () => {
+  if (curTask) return;
   const n = hashName() || 'Entry'; if (n === S.screen) return;
   if (navHist.length && navHist[navHist.length - 1] === n) navHist.pop();
   routeMode = 'none'; goingBack = true; show(n); goingBack = false; routeMode = 'push';
@@ -3198,7 +3224,48 @@ document.getElementById('gnav').addEventListener('click', e => { const b = e.tar
 document.getElementById('btnReset').onclick = () => { rxStore = {}; Object.assign(S, { online: true, paper: false, productReady: false, after18: false, after24: false, signed: false, docOk: false, handoverDone: false, offlineDl: false, screen: 'Entry', hdChecked: hdAllDone(), spotDay: {}, formTitle: {}, extra: {}, addDay: null, itemTime: {}, curTid: null, curGid: null, rosterCtx: null, roChips: {} }); navHist = []; skipN = 0; log('已重置：所有狀態回到初始，回到入口頁。'); show('Entry'); };
 let skipN = 0;
 document.getElementById('btnSkip').onclick = () => { skipN++; if (skipN === 1) { S.signed = true; S.productReady = true; } else { S.docOk = true; S.hdChecked['交班總覽'] = true; S.handoverDone = true; } show(S.screen); };
+// ── 工作坊任務：#task1~#task4，每個任務一個 QR code ──
+const TASKS = {
+  task1: { no: '1', title: '線上交班', start: 'PreTour', preset: null,
+    hint: '在【出團前】找到團號 26SKD01BRD-T（經典漫遊金邊吳哥），點「線上交班」。',
+    steps: ['逐一查看交班文件', '完成交班，App 顯示【準備出發】'] },
+  task2: { no: '2', title: '分房表操作', start: 'Tour', preset: 'Tour',
+    hint: '從【帶團中】的團卡點「分房表」開始。',
+    steps: ['切換至【第 3 天】', '填入房號：101、102、103、104、105、106', '輸出分房表', '以 Email 寄送分房表', '切換至【第 4 天】，沿用前一天分房'] },
+  task3: { no: '3', title: '團體大表', start: 'Tour', preset: 'Tour',
+    hint: '從【帶團中】的團卡點「團體大表」開始。',
+    steps: ['檢視訂單詳細資料', '檢視旅客詳細資料', '撥打電話給旅客', '進行點名'] },
+  task4: { no: '4', title: '功能複習', start: 'PreTour', preset: 'Tour',
+    hint: '用畫面下方的選單切換【出團前】【帶團中】【回團後】。',
+    steps: ['確認出團前、帶團中、回團後的切換狀態', '下載離線資料', '填寫日報表'] },
+};
+let curTask = null;
+function taskKey(){ const k = decodeURIComponent(location.hash.replace(/^#/, '')).trim().toLowerCase(); return TASKS[k] ? k : null; }
+function tkRender(){
+  const t = TASKS[curTask]; const boxes = [...document.querySelectorAll('#tkList input')];
+  const n = boxes.filter(b => b.checked).length, all = n === boxes.length;
+  document.querySelector('#tkOv .tk-card').classList.toggle('all', all);
+  const fab = document.getElementById('tkFab'); fab.classList.toggle('done', all);
+  fab.textContent = all ? '任務 ' + t.no + ' 完成 ✓' : '任務 ' + t.no + '　' + n + '/' + boxes.length;
+}
+function startTask(k){
+  curTask = k; const t = TASKS[k];
+  document.body.classList.add('task-mode');
+  document.getElementById('tkNo').textContent = t.no;
+  document.getElementById('tkTitle').textContent = t.title;
+  document.getElementById('tkHint').textContent = '提示：' + t.hint;
+  document.getElementById('tkList').innerHTML = t.steps.map(x => '<li><label><input type="checkbox"><span>' + x + '</span></label></li>').join('');
+  document.getElementById('tkList').addEventListener('change', tkRender);
+  document.getElementById('tkGo').onclick = () => { document.getElementById('tkOv').classList.remove('show'); document.getElementById('tkGo').textContent = '繼續'; };
+  document.getElementById('tkRestart').onclick = () => location.reload();   // 網址還是 #taskN，重新整理＝從頭開始
+  document.getElementById('tkFab').onclick = () => document.getElementById('tkOv').classList.add('show');
+  if (t.preset) applyPreset(t.preset);
+  routeMode = 'none';                 // 任務模式下網址固定為 #taskN，不跟著換頁
+  show(t.start); tkRender();
+  document.getElementById('tkOv').classList.add('show');
+}
 (function boot(){
+  const k = taskKey(); if (k) { startTask(k); return; }
   const n = hashName(); routeMode = 'replace';
   if (n) { applyPreset(n); show(n); } else show('Entry');
   routeMode = 'push';
