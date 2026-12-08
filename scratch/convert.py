@@ -27,6 +27,8 @@ for name in ORDER:
     # links
     markup = re.sub(r'href="([A-Za-z0-9]+)\.dc\.html"', lambda m: f'href="#{m.group(1)}"', markup)
     markup = markup.replace('href="#top"', 'href="#noop"')
+    # 版面寬改成變數：手機用 430px 重新排版（見 sim_shell fit()）
+    markup = markup.replace('width:820px', 'width:var(--dw,820px)')
     # network icon hook
     markup = markup.replace('aria-label="離線模式"', 'aria-label="離線模式" data-net="1"')
     # logic

@@ -44,8 +44,8 @@ button{font-family:inherit;cursor:pointer}
 .screen.fixed{display:none;justify-content:flex-start;align-items:flex-start;overflow:hidden}.screen.fixed.cur{display:flex}
 .screen.fixed .mount{transform-origin:top left}
 .screen{display:none}.screen.cur{display:block}
-.screen.fixed .mount{width:820px;flex:none;overflow:hidden;border-radius:0;box-shadow:none}
-.screen.fixed .mount > *{width:820px}
+.screen.fixed .mount{width:var(--dw,820px);flex:none;overflow:hidden;border-radius:0;box-shadow:none}
+.screen.fixed .mount > *{width:var(--dw,820px)}
 .screen.fluid .mount{width:100vw;min-height:calc(100dvh - 150px);background:#fff;border-radius:0;box-shadow:none;overflow:hidden}
 .screen.fluid .mount > *{min-height:calc(100dvh - 150px)}
 #s-Entry .mount > a{min-height:calc(100dvh - 150px)}
@@ -694,6 +694,8 @@ function wireConsent(){
   const next=sc.querySelector('.ac-next'); if(next) next.onclick=()=>{ const t=sc.querySelector('input[name="ac-type"]:checked'); const map={'行程變更同意書':'ConsentForm','脫隊確認書':'ConsentDrop','不就醫同意書':'ConsentNoMed','不報案同意書':'ConsentNoRep','代金領取同意書':'ConsentCash'}; const lbl=t?t.parentElement.textContent.trim():'行程變更同意書'; show(map[lbl]||'ConsentForm'); };
 }
 // 820px 寬的 iPad 畫面等比縮到手機寬度。
+// 手機（≤600px）改用 430px 版面寬重新排版再縮放，字不會縮成一半（啟動畫面 Main 維持 820）。
+const PHONE_DW = 430, PAD_DW = 820, KEEP_820 = {Main:1};
 // 舊版只在換頁時量一次高度：字型/圖片晚載入、展開收合、iOS 網址列伸縮都會讓高度對不上 → 畫面被切掉或跳動。
 // 新版：用 ResizeObserver 盯住目前畫面的內容高度，有變才重算；視窗只有「高度」變（iOS 網址列）時不動。
 let fitW = 0, fitObs = null, fitRaf = 0;
@@ -703,10 +705,12 @@ function fit(){
   if(!sec){ if(fitObs) fitObs.disconnect(); return; }
   const m=sec.querySelector('.mount');
   const vw=document.documentElement.clientWidth || window.innerWidth;
-  const sc=Math.max(vw/820, 0.1);
+  const dw=(vw<=600 && !KEEP_820[sec.dataset.name]) ? PHONE_DW : PAD_DW;
+  sec.style.setProperty('--dw', dw+'px');
+  const sc=Math.max(vw/dw, 0.1);
   m.style.transformOrigin='top left';
   m.style.transform='scale('+sc+')';
-  sec.style.width=(820*sc)+'px';
+  sec.style.width=(dw*sc)+'px';
   sec.style.height=Math.ceil(m.offsetHeight*sc)+'px';   // offsetHeight 不受 transform 影響，不必先歸零
   sec.style.margin='0 auto';
   fitW = vw;
