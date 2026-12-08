@@ -23,7 +23,7 @@
 - `scratch/convert.py` — 組裝所有畫面成單一 `sim/index.html`
 - `project/*.dc.html` — 各靜態畫面原稿
 - `assets/` — logo、啟動圖等素材
-- `sim/index.html`、`index.html` — **已編譯好的成品**（GitHub Pages 發佈根目錄的 `index.html`；`links.html` 為功能目錄，同樣由 convert.py 產生）
+- `sim/index.html`、`index.html` — **已編譯好的成品**（GitHub Pages 發佈根目錄的 `index.html`）
 
 ## 本機重新編譯
 
