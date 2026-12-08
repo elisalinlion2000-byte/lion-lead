@@ -1,5 +1,6 @@
 import re, pathlib, json
-P = pathlib.Path('/home/claude/lionlead/project')
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+P = ROOT / 'project'
 ORDER = ['Entry','Main','Login','Home','HomeCalendar','Notify','PreTour','Contract','HandoverLocked','HandoverPartial','HandoverDone','HandoverOverview','HdRecv','HdTicket','HdPnr','HdIns','HdAgr','HdBrief','HdQ','HdRoom','HdList','HdContact','HdOther','RoomExt','RoomExtPreview','PreTourDev','Mine','TourEmpty','Tour','TourDialog','PostTour','Consent','ConsentOffline','ConsentView','ConsentForm','ConsentDrop','ConsentNoMed','ConsentNoRep','ConsentCash','ConsentQR','Roster','RosterRollcall','Daily1','Daily2','DailyAdd','SpotSet','Daily3','WakeTime','Qbox','Transport','Guide','Hotel','Spot','Restaurant','SmsList','SmsEdit','SmsSend','SmsResult','Itinerary','Meeting']
 FLUID = {'Entry','Itinerary','Meeting','RoomExtPreview'}
 
@@ -38,7 +39,7 @@ for name in ORDER:
     screens.append(f'<section class="screen {cls}" id="{sid}" data-name="{name}"><template>{markup}</template><div class="mount"></div></section>')
 
 logic_js = ',\n'.join(f'{k}: class extends DCLogic {{ {v} }}' for k, v in logic.items() if v.strip())
-html = (pathlib.Path('/home/claude/lionlead/scratch/sim_shell.html').read_text(encoding='utf-8')
+html = ((ROOT / 'scratch/sim_shell.html').read_text(encoding='utf-8')
         .replace('/*SCREEN_CSS*/', '\n'.join(css_all))
         .replace('<!--SCREENS-->', '\n'.join(screens))
         .replace('/*LOGIC*/', logic_js))
@@ -47,9 +48,11 @@ html = (html.replace('/_blob/2d1a352066225910e77963930d4bbb98', 'splash.png')
             .replace('/_blob/28cc5208405c081ca4eaf1cc7f53e26d', 'appicon.png')
             .replace('/_blob/ded9e556750bd49e79cc013301aa5e1a', 'login-bg.jpg'))
 import shutil
-shutil.copy('/home/claude/lionlead/assets/splash.png', '/home/claude/lionlead/sim/splash.png')
-shutil.copy('/home/claude/lionlead/assets/appicon.png', '/home/claude/lionlead/sim/appicon.png')
-shutil.copy('/home/claude/lionlead/scratch/login-bg.jpg', '/home/claude/lionlead/sim/login-bg.jpg')
-shutil.copy('/home/claude/lionlead/assets/lionlead-logo.jpg', '/home/claude/lionlead/sim/lionlead-logo.jpg')
-pathlib.Path('/home/claude/lionlead/sim/index.html').write_text(html, encoding='utf-8')
+shutil.copy(str(ROOT) + '/assets/splash.png', str(ROOT) + '/sim/splash.png')
+shutil.copy(str(ROOT) + '/assets/appicon.png', str(ROOT) + '/sim/appicon.png')
+shutil.copy(str(ROOT) + '/scratch/login-bg.jpg', str(ROOT) + '/sim/login-bg.jpg')
+shutil.copy(str(ROOT) + '/assets/lionlead-logo.jpg', str(ROOT) + '/sim/lionlead-logo.jpg')
+(ROOT / 'sim/index.html').write_text(html, encoding='utf-8')
+shutil.copy(str(ROOT / 'sim/index.html'), str(ROOT / 'index.html'))  # GitHub Pages 由 repo 根目錄發佈
 print(len(screens), 'screens', len(html)//1024, 'KB')
+

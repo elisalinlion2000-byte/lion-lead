@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>導領 APP 流程模擬器</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 *{box-sizing:border-box}
-html{min-height:100%}
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;background:#F5F5F5;color:#222;min-height:100vh;overflow-x:hidden}
 button{font-family:inherit;cursor:pointer}
 .ctl{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #ddd;padding:10px 20px 0}
@@ -183,6 +183,29 @@ body.paper .ho-tour{display:none!important}
   .overlay .box{width:86vw;max-width:340px}
   #btnSkip{right:6px;bottom:6px}
 }
+/* ── 工作坊任務模式（#task1~#task4）── */
+body.task-mode .ctl, body.task-mode #btnSkip{display:none!important}
+#tkFab{position:fixed;right:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:90;display:none;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(232,119,34,.94);color:#fff;font-size:13px;font-weight:700;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+#tkFab.done{background:#2E9E5B}
+body.task-mode #tkFab{display:flex}
+#tkOv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#tkOv.show{display:flex}
+#tkOv .tk-card{width:100%;max-width:380px;max-height:86dvh;overflow:auto;background:#FFF9F2;border-radius:18px;padding:22px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.tk-head{display:flex;align-items:center;gap:10px}
+.tk-no{flex:none;width:38px;height:38px;border-radius:50%;background:#E87722;color:#fff;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tk-title{font-size:21px;font-weight:700;color:#13294B}
+.tk-hint{margin:12px 0 4px;font-size:14px;color:#8a5a2b;background:#FDEBD8;border-radius:10px;padding:8px 12px;line-height:1.5}
+.tk-list{list-style:none;margin:10px 0 0;padding:0}
+.tk-list label{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px dashed #EAD6C0;font-size:16px;color:#222;line-height:1.45;cursor:pointer}
+.tk-list li:last-child label{border-bottom:0}
+.tk-list input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#E87722}
+.tk-list input:checked + span{color:#999;text-decoration:line-through}
+.tk-done{display:none;margin-top:10px;text-align:center;font-size:16px;font-weight:700;color:#2E9E5B}
+.tk-card.all .tk-done{display:block}
+.tk-btns{display:flex;gap:10px;margin-top:16px}
+.tk-btns button{flex:1;height:44px;border-radius:10px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+#tkGo{border:0;background:#E87722;color:#fff}
+#tkRestart{border:1.5px solid #E87722;background:#fff;color:#E87722}
 /*SCREEN_CSS*/
 </style>
 </head>
@@ -210,6 +233,8 @@ body.paper .ho-tour{display:none!important}
 </div>
 <button class="gtab" data-go="Mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</button>
 </nav>
+<button type="button" id="tkFab" aria-label="打開任務清單"></button>
+<div id="tkOv" role="dialog" aria-modal="true"><div class="tk-card"><div class="tk-head"><span class="tk-no" id="tkNo"></span><span class="tk-title" id="tkTitle"></span></div><div class="tk-hint" id="tkHint"></div><ul class="tk-list" id="tkList"></ul><div class="tk-done">任務完成，做得好！</div><div class="tk-btns"><button type="button" id="tkRestart">重新開始</button><button type="button" id="tkGo">開始</button></div></div></div>
 <div id="dayBar"><button type="button" id="dbSave">儲存草稿</button><span id="dbSubmit">提交日報表</span></div>
 <div id="rollBar"><span>全部 <b id="rcAll">5</b></span><span>已到 <b id="rcIn">0</b></span><span>未到 <b id="rcOut">5</b></span></div>
 <div id="spotDoneBar"><button type="button" id="ssDone">完成</button></div>
@@ -281,6 +306,53 @@ const SPOT_DAY = { '橫濱紅磚倉庫':'Daily1', '西湖里根場合掌村聚�
 const dayNum = { Daily1:1, Daily2:2, Daily3:3, Daily4:4 };
 function effectiveDay(name){ return (name in S.spotDay) ? S.spotDay[name] : (SPOT_DAY[name] || null); }
 let navHist = [], goingBack = false;
+// ── 獨立連結：每個畫面都有自己的網址 …/lion-lead/#畫面名稱 ──
+let routeMode = 'push';               // push：一般前進；replace：開站/返回；none：瀏覽器上一頁觸發
+function syncUrl(name){
+  if (routeMode === 'none') return;
+  const h = '#' + name; if (location.hash === h) return;
+  try { history[(routeMode === 'replace' || goingBack) ? 'replaceState' : 'pushState'](null, '', h); } catch (e) {}
+}
+function hashName(){
+  const raw = decodeURIComponent(location.hash.replace(/^#/, '')).split('?')[0].trim(); if (!raw) return null;
+  const hit = [...document.querySelectorAll('.screen')].find(x => x.dataset.name.toLowerCase() === raw.toLowerCase());
+  return hit ? hit.dataset.name : null;
+}
+// 直接開某個功能的連結時，先把模擬狀態調到「該畫面看得到」的情境
+const IN_TOUR = ['Tour','TourDialog','Daily1','Daily2','Daily3','DailyAdd','SpotSet','WakeTime','Transport','Guide','Hotel','Spot','Restaurant','RosterRollcall','Consent','ConsentOffline','ConsentView','ConsentForm','ConsentDrop','ConsentNoMed','ConsentNoRep','ConsentCash','ConsentQR'];
+function applyPreset(n){
+  const done = { signed: true, productReady: true, docOk: true, handoverDone: true };
+  if (IN_TOUR.includes(n)) { Object.assign(S, done, { after18: true }); S.hdChecked = Object.fromEntries(HD_ITEMS.map(i => [i, true])); }
+  else if (n === 'PostTour') { Object.assign(S, done, { after18: true, after24: true }); S.hdChecked = Object.fromEntries(HD_ITEMS.map(i => [i, true])); }
+  else if (/^(Hd|Handover|RoomExt)/.test(n)) Object.assign(S, { signed: true, productReady: true });
+  if (n === 'ConsentOffline') S.online = false;
+}
+// 沒有上一頁紀錄（例如直接開連結）時，「上一步」回到該功能的上層
+function parentOf(n){
+  if (['Entry','Home','PreTour','Tour','TourEmpty','PostTour','Mine'].includes(n)) return null;
+  if (n === 'Main' || n === 'Login') return 'Entry';
+  if (/^Daily/.test(n)) return 'Tour';
+  if (['SpotSet','WakeTime','Transport','Guide','Hotel','Spot','Restaurant'].includes(n)) return 'Daily1';
+  if (n === 'Consent' || n === 'ConsentOffline') return 'Tour';
+  if (/^Consent/.test(n)) return 'Consent';
+  if (n === 'HandoverDone' || n === 'Contract' || n === 'PreTourDev') return 'PreTour';
+  if (/^(Hd|Handover|RoomExt)/.test(n)) return 'HandoverDone';
+  if (n === 'RosterRollcall') return 'Roster';
+  if (n === 'SmsEdit') return 'SmsList';
+  if (n === 'SmsResult') return 'SmsSend';
+  if (n === 'TourDialog' || n === 'Itinerary' || n === 'Meeting') return 'Tour';
+  return 'Home';
+}
+function goBack(){
+  const to = navHist.length ? navHist.pop() : parentOf(S.screen); if (!to) return;
+  goingBack = true; show(to); goingBack = false;
+}
+window.addEventListener('popstate', () => {
+  if (curTask) return;
+  const n = hashName() || 'Entry'; if (n === S.screen) return;
+  if (navHist.length && navHist[navHist.length - 1] === n) navHist.pop();
+  routeMode = 'none'; goingBack = true; show(n); goingBack = false; routeMode = 'push';
+});
 let rxVer = '1';
 let rxRoomNos = [];
 let rxStore = {};
@@ -329,6 +401,7 @@ function show(name) {
   if (!document.getElementById('s-' + name)) return;
   if (!goingBack && S.screen && S.screen !== name) navHist.push(S.screen);
   S.screen = name;
+  syncUrl(name);
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('cur'));
   renderScreen(name);
   document.getElementById('s-' + name).classList.add('cur');
@@ -613,19 +686,32 @@ function wireConsent(){
   sc.querySelectorAll('.ac-rc input[type="radio"]').forEach(r=>{ r.onchange=()=>{ const sub=sc.querySelector('#'+r.dataset.sub); const exp=sc.querySelector('.ac-exp[data-t="'+r.dataset.sub+'"]'); if(sub){ sub.style.display='flex'; if(exp) exp.textContent='－'; sub.querySelectorAll('.ac-cb').forEach(c=>c.checked=(r.dataset.role==='order')); } const row=r.closest('.ac-orow'); const oc=row&&row.querySelector('.ord-chk'); if(oc) oc.checked=true; }; });
   const next=sc.querySelector('.ac-next'); if(next) next.onclick=()=>{ const t=sc.querySelector('input[name="ac-type"]:checked'); const map={'行程變更同意書':'ConsentForm','脫隊確認書':'ConsentDrop','不就醫同意書':'ConsentNoMed','不報案同意書':'ConsentNoRep','代金領取同意書':'ConsentCash'}; const lbl=t?t.parentElement.textContent.trim():'行程變更同意書'; show(map[lbl]||'ConsentForm'); };
 }
+// 820px 寬的 iPad 畫面等比縮到手機寬度。
+// 舊版只在換頁時量一次高度：字型/圖片晚載入、展開收合、iOS 網址列伸縮都會讓高度對不上 → 畫面被切掉或跳動。
+// 新版：用 ResizeObserver 盯住目前畫面的內容高度，有變才重算；視窗只有「高度」變（iOS 網址列）時不動。
+let fitW = 0, fitObs = null, fitRaf = 0;
 function fit(){
-  const sec=document.querySelector('.screen.fixed.cur'); if(!sec) return;
-  const m=sec.querySelector('.mount'); m.style.transform='none';
-  const nat=m.offsetHeight;
-  // 左上角錨定縮放：整段寬度 = 視窗寬度，避免置中造成的負邊距與水平歪移 / 傾斜
-  const sc=Math.max(window.innerWidth/820, 0.1);
+  const sec=document.querySelector('.screen.fixed.cur');
+  document.querySelectorAll('.screen.fixed:not(.cur)').forEach(x=>{ x.style.width=''; x.style.height=''; });
+  if(!sec){ if(fitObs) fitObs.disconnect(); return; }
+  const m=sec.querySelector('.mount');
+  const vw=document.documentElement.clientWidth || window.innerWidth;
+  const sc=Math.max(vw/820, 0.1);
   m.style.transformOrigin='top left';
   m.style.transform='scale('+sc+')';
   sec.style.width=(820*sc)+'px';
-  sec.style.height=(nat*sc)+'px';
+  sec.style.height=Math.ceil(m.offsetHeight*sc)+'px';   // offsetHeight 不受 transform 影響，不必先歸零
   sec.style.margin='0 auto';
+  fitW = vw;
+  if(window.ResizeObserver){
+    if(!fitObs) fitObs = new ResizeObserver(()=>{ cancelAnimationFrame(fitRaf); fitRaf=requestAnimationFrame(fit); });
+    if(fitObs._el !== m){ fitObs.disconnect(); fitObs.observe(m); fitObs._el = m; }
+  }
 }
-window.addEventListener('resize', fit);
+window.addEventListener('resize', ()=>{ const vw=document.documentElement.clientWidth || window.innerWidth; if(vw!==fitW) fit(); });
+window.addEventListener('orientationchange', ()=>setTimeout(fit,250));
+window.addEventListener('load', fit);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 function bar() {
   document.getElementById('swNet').classList.toggle('on', S.online);
   document.getElementById('swOnline').classList.toggle('on', !S.paper);
@@ -637,7 +723,7 @@ function bar() {
   bp.textContent = S.productReady ? '產品部已完成' : '產品部完成';
   document.getElementById('btn18').classList.toggle('fill', S.after18);
   document.getElementById('btn24').classList.toggle('fill', S.after24);
-  document.getElementById('btnBack').disabled = navHist.length === 0;
+  document.getElementById('btnBack').disabled = navHist.length === 0 && !parentOf(S.screen);
 }
 function wireConfirm(scope) { const box = document.querySelector(scope); if (!box) return; const chks = box.querySelectorAll('.confchk'); const ok = box.querySelector('.ovok'); const upd = () => { if (ok) ok.classList.toggle('en', [...chks].every(c => c.checked)); }; chks.forEach(c => { c.onchange = upd; }); upd(); }
 function allConfirmed(scope) { const box = document.querySelector(scope); if (!box) return true; return [...box.querySelectorAll('.confchk')].every(c => c.checked); }
@@ -708,7 +794,7 @@ document.getElementById('stage').addEventListener('click', (e) => {
   e.preventDefault();
   const to = a.getAttribute('href').slice(1);
   if (to === 'noop') return;
-  if (to === 'back') { if (navHist.length) { goingBack = true; show(navHist.pop()); goingBack = false; } return; }
+  if (to === 'back') { goBack(); return; }
   if (['Spot','Restaurant','Hotel','Guide','Transport'].includes(to)) {
     if (a.classList.contains('item') && /^Daily/.test(S.screen)) { const nm = a.textContent.replace('≡','').trim(); S.curItem = nm; S.curBack = S.screen; S.formTitle[to] = nm; if (to === 'Transport') S.curTid = a.dataset.tid || null; if (to === 'Guide') { S.curGid = a.dataset.gid || null; S.formTitle[to] = null; } }
     else { S.formTitle[to] = null; if (to === 'Guide') S.curGid = null; }
@@ -737,14 +823,59 @@ document.getElementById('btn24').onclick = () => {
 };
 document.getElementById('btnBack').onclick = () => {
   if (S.screen === 'PreTour' && S.signed && !S.paper && !S.productReady && !inTour()) { goingBack = true; show('Contract'); goingBack = false; return; }
-  if (!navHist.length) return; goingBack = true; show(navHist.pop()); goingBack = false;
+  goBack();
 };
 document.getElementById('btnEntry').onclick = () => { navHist = []; show('Entry'); };
 document.getElementById('gnav').addEventListener('click', e => { const b = e.target.closest('.gtab'); if (b) show(b.dataset.go); });
 document.getElementById('btnReset').onclick = () => { rxStore = {}; Object.assign(S, { online: true, paper: false, productReady: false, after18: false, after24: false, signed: false, docOk: false, handoverDone: false, offlineDl: false, screen: 'Entry', hdChecked: hdAllDone(), spotDay: {}, formTitle: {}, extra: {}, addDay: null, itemTime: {}, curTid: null, curGid: null, rosterCtx: null, roChips: {} }); navHist = []; skipN = 0; log('已重置：所有狀態回到初始，回到入口頁。'); show('Entry'); };
 let skipN = 0;
 document.getElementById('btnSkip').onclick = () => { skipN++; if (skipN === 1) { S.signed = true; S.productReady = true; } else { S.docOk = true; S.hdChecked['交班總覽'] = true; S.handoverDone = true; } show(S.screen); };
-show('Entry');
+// ── 工作坊任務：#task1~#task4，每個任務一個 QR code ──
+const TASKS = {
+  task1: { no: '1', title: '線上交班', start: 'PreTour', preset: null,
+    hint: '在【出團前】找到團號 26SKD01BRD-T（經典漫遊金邊吳哥），點「線上交班」。',
+    steps: ['逐一查看交班文件', '完成交班，App 顯示【準備出發】'] },
+  task2: { no: '2', title: '分房表操作', start: 'Tour', preset: 'Tour',
+    hint: '從【帶團中】的團卡點「分房表」開始。',
+    steps: ['切換至【第 3 天】', '填入房號：101、102、103、104、105、106', '輸出分房表', '以 Email 寄送分房表', '切換至【第 4 天】，沿用前一天分房'] },
+  task3: { no: '3', title: '團體大表', start: 'Tour', preset: 'Tour',
+    hint: '從【帶團中】的團卡點「團體大表」開始。',
+    steps: ['檢視訂單詳細資料', '檢視旅客詳細資料', '撥打電話給旅客', '進行點名'] },
+  task4: { no: '4', title: '功能複習', start: 'PreTour', preset: 'Tour',
+    hint: '用畫面下方的選單切換【出團前】【帶團中】【回團後】。',
+    steps: ['確認出團前、帶團中、回團後的切換狀態', '下載離線資料', '填寫日報表'] },
+};
+let curTask = null;
+function taskKey(){ const k = decodeURIComponent(location.hash.replace(/^#/, '')).trim().toLowerCase(); return TASKS[k] ? k : null; }
+function tkRender(){
+  const t = TASKS[curTask]; const boxes = [...document.querySelectorAll('#tkList input')];
+  const n = boxes.filter(b => b.checked).length, all = n === boxes.length;
+  document.querySelector('#tkOv .tk-card').classList.toggle('all', all);
+  const fab = document.getElementById('tkFab'); fab.classList.toggle('done', all);
+  fab.textContent = all ? '任務 ' + t.no + ' 完成 ✓' : '任務 ' + t.no + '　' + n + '/' + boxes.length;
+}
+function startTask(k){
+  curTask = k; const t = TASKS[k];
+  document.body.classList.add('task-mode');
+  document.getElementById('tkNo').textContent = t.no;
+  document.getElementById('tkTitle').textContent = t.title;
+  document.getElementById('tkHint').textContent = '提示：' + t.hint;
+  document.getElementById('tkList').innerHTML = t.steps.map(x => '<li><label><input type="checkbox"><span>' + x + '</span></label></li>').join('');
+  document.getElementById('tkList').addEventListener('change', tkRender);
+  document.getElementById('tkGo').onclick = () => { document.getElementById('tkOv').classList.remove('show'); document.getElementById('tkGo').textContent = '繼續'; };
+  document.getElementById('tkRestart').onclick = () => location.reload();   // 網址還是 #taskN，重新整理＝從頭開始
+  document.getElementById('tkFab').onclick = () => document.getElementById('tkOv').classList.add('show');
+  if (t.preset) applyPreset(t.preset);
+  routeMode = 'none';                 // 任務模式下網址固定為 #taskN，不跟著換頁
+  show(t.start); tkRender();
+  document.getElementById('tkOv').classList.add('show');
+}
+(function boot(){
+  const k = taskKey(); if (k) { startTask(k); return; }
+  const n = hashName(); routeMode = 'replace';
+  if (n) { applyPreset(n); show(n); } else show('Entry');
+  routeMode = 'push';
+})();
 </script>
 </body>
 </html>

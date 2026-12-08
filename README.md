@@ -2,7 +2,19 @@
 
 雄獅旅遊 導領平台（iPad 領隊 APP）之「出團前 → 帶團中」可點擊靜態原型 / 流程模擬器，供同仁與 IT 展示討論。
 
-線上版（發佈後填入 Render 網址）：`https://<your-service>.onrender.com`
+線上版（GitHub Pages）：https://elisalinlion2000-byte.github.io/lion-lead/
+
+## 工作坊任務連結（各一個 QR code）
+
+| 任務 | 連結 | 起點 |
+|---|---|---|
+| ① 線上交班 | `…/lion-lead/#task1` | 出團前（26SKD01BRD-T 可線上交班） |
+| ② 分房表操作 | `…/lion-lead/#task2` | 帶團中團卡 |
+| ③ 團體大表 | `…/lion-lead/#task3` | 帶團中團卡 |
+| ④ 功能複習 | `…/lion-lead/#task4` | 出團前（已交班、已進入帶團中，用下方選單切換） |
+
+任務模式不顯示頂端控制列；掃碼先出現任務說明卡，右下角按鈕可隨時叫出清單自行打勾，「重新開始」會回到任務起點。
+任務內容在 `scratch/sim_shell.html` 的 `TASKS`。
 
 ## 內容結構
 
@@ -11,14 +23,14 @@
 - `scratch/convert.py` — 組裝所有畫面成單一 `sim/index.html`
 - `project/*.dc.html` — 各靜態畫面原稿
 - `assets/` — logo、啟動圖等素材
-- `sim/index.html` — **已編譯好的成品**（Render 直接發佈這個資料夾）
+- `sim/index.html`、`index.html` — **已編譯好的成品**（GitHub Pages 發佈根目錄的 `index.html`）
 
 ## 本機重新編譯
 
 ```bash
 python3 scratch/gen_pretour.py
 python3 scratch/convert.py
-# 產出：sim/index.html
+# 產出：sim/index.html、index.html
 ```
 
 本機預覽：用瀏覽器開啟 `sim/index.html` 即可。
