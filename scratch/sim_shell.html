@@ -196,10 +196,11 @@ body.task-mode #tkFab{display:flex}
 .tk-title{font-size:21px;font-weight:700;color:#13294B}
 .tk-hint{margin:12px 0 4px;font-size:14px;color:#8a5a2b;background:#FDEBD8;border-radius:10px;padding:8px 12px;line-height:1.5}
 .tk-list{list-style:none;margin:10px 0 0;padding:0}
-.tk-list label{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px dashed #EAD6C0;font-size:16px;color:#222;line-height:1.45;cursor:pointer}
-.tk-list li:last-child label{border-bottom:0}
-.tk-list input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#E87722}
-.tk-list input:checked + span{color:#999;text-decoration:line-through}
+.tk-list li{display:flex;align-items:flex-start;gap:10px;padding:10px 4px;border-bottom:1px dashed #EAD6C0;font-size:16px;color:#222;line-height:1.45}
+.tk-list li:last-child{border-bottom:0}
+.tk-ic{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #E8C9A6;color:#C9A27A;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:-1px;box-sizing:border-box}
+.tk-list li.ok .tk-ic{background:#2E9E5B;border-color:#2E9E5B;color:#fff}
+.tk-list li.ok .tk-tx{color:#999}
 .tk-prog{font-style:normal;color:#E87722;font-size:14px;margin-left:4px}
 .tk-done{display:none;margin-top:10px;text-align:center;font-size:16px;font-weight:700;color:#2E9E5B}
 .tk-card.all .tk-done{display:block}
@@ -888,14 +889,14 @@ function tkCheck(){
   if (document.getElementById('roPaxSheet')?.classList.contains('show')) TK.pax = true;
   if (S.screen === 'RosterRollcall' && +(document.getElementById('rcIn')?.textContent || 0) > 0) TK.rolled = true;
   const t = TASKS[curTask]; let newly = [];
-  document.querySelectorAll('#tkList input').forEach((b, i) => {
+  document.querySelectorAll('#tkList li').forEach((li, i) => {
     const st = t.steps[i];
-    if (!b.checked && st.done()) { b.checked = true; b.dataset.auto = '1'; newly.push(st.t); }
-    const pg = b.parentNode.querySelector('.tk-prog'); if (pg && st.prog) pg.textContent = b.checked ? '' : '（' + st.prog() + '）';
+    if (!li.classList.contains('ok') && st.done()) { li.classList.add('ok'); li.querySelector('.tk-ic').textContent = '✓'; newly.push(st.t); }
+    const pg = li.querySelector('.tk-prog'); if (pg && st.prog) pg.textContent = li.classList.contains('ok') ? '' : '（' + st.prog() + '）';
   });
   if (newly.length) {
     tkRender();
-    const all = [...document.querySelectorAll('#tkList input')].every(b => b.checked);
+    const all = [...document.querySelectorAll('#tkList li')].every(b => b.classList.contains('ok'));
     if (all) { document.getElementById('tkGo').textContent = '繼續'; setTimeout(() => document.getElementById('tkOv').classList.add('show'), 700); }
     else rxToast('✓ 已完成：' + newly[newly.length - 1].replace(/：.*/, ''));
   }
@@ -911,8 +912,8 @@ document.addEventListener('input', () => { if (curTask) setTimeout(tkCheck, 60);
 let curTask = null;
 function taskKey(){ const k = decodeURIComponent(location.hash.replace(/^#/, '')).trim().toLowerCase(); return TASKS[k] ? k : null; }
 function tkRender(){
-  const t = TASKS[curTask]; const boxes = [...document.querySelectorAll('#tkList input')];
-  const n = boxes.filter(b => b.checked).length, all = n === boxes.length;
+  const t = TASKS[curTask]; const boxes = [...document.querySelectorAll('#tkList li')];
+  const n = boxes.filter(b => b.classList.contains('ok')).length, all = n === boxes.length;
   document.querySelector('#tkOv .tk-card').classList.toggle('all', all);
   const fab = document.getElementById('tkFab'); fab.classList.toggle('done', all);
   fab.textContent = all ? '任務 ' + t.no + ' 完成 ✓' : '任務 ' + t.no + '　' + n + '/' + boxes.length;
@@ -923,8 +924,7 @@ function startTask(k){
   document.getElementById('tkNo').textContent = t.no;
   document.getElementById('tkTitle').textContent = t.title;
   document.getElementById('tkHint').textContent = '提示：' + t.hint;
-  document.getElementById('tkList').innerHTML = t.steps.map(x => '<li><label><input type="checkbox"><span>' + x.t + '<em class="tk-prog"></em></span></label></li>').join('');
-  document.getElementById('tkList').addEventListener('change', tkRender);
+  document.getElementById('tkList').innerHTML = t.steps.map((x, i) => '<li><span class="tk-ic">' + (i + 1) + '</span><span class="tk-tx">' + x.t + '<em class="tk-prog"></em></span></li>').join('');
   document.getElementById('tkGo').onclick = () => { document.getElementById('tkOv').classList.remove('show'); document.getElementById('tkGo').textContent = '繼續'; };
   document.getElementById('tkRestart').onclick = () => location.reload();   // 網址還是 #taskN，重新整理＝從頭開始
   document.getElementById('tkFab').onclick = () => document.getElementById('tkOv').classList.add('show');
