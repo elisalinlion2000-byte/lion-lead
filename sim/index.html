@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>導領 APP 流程模擬器</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 *{box-sizing:border-box}
-html{min-height:100%}
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;background:#F5F5F5;color:#222;min-height:100vh;overflow-x:hidden}
 button{font-family:inherit;cursor:pointer}
 .ctl{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #ddd;padding:10px 20px 0}
@@ -174,8 +174,8 @@ body.paper .ho-tour{display:none!important}
   .ctl .g.gnav{gap:4px}
   .ctl .g b{font-size:12px}
   .btn{height:28px;padding:0 8px;font-size:12px;border-radius:7px}
-  .btn#btnBack,.btn#btnEntry,.btn#btnReset{padding:0 7px}
-  .btn#btnBack svg,.btn#btnEntry svg,.btn#btnReset svg{width:17px;height:17px}
+  .btn#btnBack,.btn#btnEntry,.btn#btnReset,.btn#btnLinks{padding:0 7px!important}
+  .btn#btnBack svg,.btn#btnEntry svg,.btn#btnReset svg,.btn#btnLinks svg{width:17px;height:17px}
   .sw{width:38px;height:22px}
   .sw::after{width:16px;height:16px;top:3px;left:3px}
   .sw.on::after{left:19px}
@@ -1094,7 +1094,7 @@ body.paper .ho-tour{display:none!important}
   <button class="btn" id="btnProd">產品部完成</button>
   <button class="btn" id="btn18">出發前1天18:00</button>
   <button class="btn" id="btn24">回團日24:00</button>
-  <div class="g gnav"><button class="btn" id="btnBack" aria-label="上一步" title="上一步" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn" id="btnEntry" aria-label="回入口（首頁）" title="回入口" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></button><button class="btn" id="btnReset" aria-label="重置" title="重置模擬狀態" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v6h-6"/></svg></button></div>
+  <div class="g gnav"><button class="btn" id="btnBack" aria-label="上一步" title="上一步" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button><button class="btn" id="btnEntry" aria-label="回入口（首頁）" title="回入口" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></button><a class="btn" id="btnLinks" href="links.html" aria-label="功能目錄" title="功能目錄（每個功能的獨立連結）" style="display:flex;align-items:center;justify-content:center;padding:0 12px;text-decoration:none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8363D" stroke-width="2"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="#E8363D"/><circle cx="4" cy="12" r="1" fill="#E8363D"/><circle cx="4" cy="18" r="1" fill="#E8363D"/></svg></a><button class="btn" id="btnReset" aria-label="重置" title="重置模擬狀態" style="display:flex;align-items:center;justify-content:center;padding:0 12px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v6h-6"/></svg></button></div>
   </div>
   <button type="button" class="ctl-toggle" id="ctlToggle" aria-label="收合或展開控制列"><span id="ctlArrow">⌃</span> 控制列</button>
 </div>
@@ -2675,6 +2675,52 @@ const SPOT_DAY = { '橫濱紅磚倉庫':'Daily1', '西湖里根場合掌村聚�
 const dayNum = { Daily1:1, Daily2:2, Daily3:3, Daily4:4 };
 function effectiveDay(name){ return (name in S.spotDay) ? S.spotDay[name] : (SPOT_DAY[name] || null); }
 let navHist = [], goingBack = false;
+// ── 獨立連結：每個畫面都有自己的網址 …/lion-lead/#畫面名稱 ──
+let routeMode = 'push';               // push：一般前進；replace：開站/返回；none：瀏覽器上一頁觸發
+function syncUrl(name){
+  if (routeMode === 'none') return;
+  const h = '#' + name; if (location.hash === h) return;
+  try { history[(routeMode === 'replace' || goingBack) ? 'replaceState' : 'pushState'](null, '', h); } catch (e) {}
+}
+function hashName(){
+  const raw = decodeURIComponent(location.hash.replace(/^#/, '')).split('?')[0].trim(); if (!raw) return null;
+  const hit = [...document.querySelectorAll('.screen')].find(x => x.dataset.name.toLowerCase() === raw.toLowerCase());
+  return hit ? hit.dataset.name : null;
+}
+// 直接開某個功能的連結時，先把模擬狀態調到「該畫面看得到」的情境
+const IN_TOUR = ['Tour','TourDialog','Daily1','Daily2','Daily3','DailyAdd','SpotSet','WakeTime','Transport','Guide','Hotel','Spot','Restaurant','RosterRollcall','Consent','ConsentOffline','ConsentView','ConsentForm','ConsentDrop','ConsentNoMed','ConsentNoRep','ConsentCash','ConsentQR'];
+function applyPreset(n){
+  const done = { signed: true, productReady: true, docOk: true, handoverDone: true };
+  if (IN_TOUR.includes(n)) { Object.assign(S, done, { after18: true }); S.hdChecked = Object.fromEntries(HD_ITEMS.map(i => [i, true])); }
+  else if (n === 'PostTour') { Object.assign(S, done, { after18: true, after24: true }); S.hdChecked = Object.fromEntries(HD_ITEMS.map(i => [i, true])); }
+  else if (/^(Hd|Handover|RoomExt)/.test(n)) Object.assign(S, { signed: true, productReady: true });
+  if (n === 'ConsentOffline') S.online = false;
+}
+// 沒有上一頁紀錄（例如直接開連結）時，「上一步」回到該功能的上層
+function parentOf(n){
+  if (['Entry','Home','PreTour','Tour','TourEmpty','PostTour','Mine'].includes(n)) return null;
+  if (n === 'Main' || n === 'Login') return 'Entry';
+  if (/^Daily/.test(n)) return 'Tour';
+  if (['SpotSet','WakeTime','Transport','Guide','Hotel','Spot','Restaurant'].includes(n)) return 'Daily1';
+  if (n === 'Consent' || n === 'ConsentOffline') return 'Tour';
+  if (/^Consent/.test(n)) return 'Consent';
+  if (n === 'HandoverDone' || n === 'Contract' || n === 'PreTourDev') return 'PreTour';
+  if (/^(Hd|Handover|RoomExt)/.test(n)) return 'HandoverDone';
+  if (n === 'RosterRollcall') return 'Roster';
+  if (n === 'SmsEdit') return 'SmsList';
+  if (n === 'SmsResult') return 'SmsSend';
+  if (n === 'TourDialog' || n === 'Itinerary' || n === 'Meeting') return 'Tour';
+  return 'Home';
+}
+function goBack(){
+  const to = navHist.length ? navHist.pop() : parentOf(S.screen); if (!to) return;
+  goingBack = true; show(to); goingBack = false;
+}
+window.addEventListener('popstate', () => {
+  const n = hashName() || 'Entry'; if (n === S.screen) return;
+  if (navHist.length && navHist[navHist.length - 1] === n) navHist.pop();
+  routeMode = 'none'; goingBack = true; show(n); goingBack = false; routeMode = 'push';
+});
 let rxVer = '1';
 let rxRoomNos = [];
 let rxStore = {};
@@ -2723,6 +2769,7 @@ function show(name) {
   if (!document.getElementById('s-' + name)) return;
   if (!goingBack && S.screen && S.screen !== name) navHist.push(S.screen);
   S.screen = name;
+  syncUrl(name);
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('cur'));
   renderScreen(name);
   document.getElementById('s-' + name).classList.add('cur');
@@ -3007,19 +3054,32 @@ function wireConsent(){
   sc.querySelectorAll('.ac-rc input[type="radio"]').forEach(r=>{ r.onchange=()=>{ const sub=sc.querySelector('#'+r.dataset.sub); const exp=sc.querySelector('.ac-exp[data-t="'+r.dataset.sub+'"]'); if(sub){ sub.style.display='flex'; if(exp) exp.textContent='－'; sub.querySelectorAll('.ac-cb').forEach(c=>c.checked=(r.dataset.role==='order')); } const row=r.closest('.ac-orow'); const oc=row&&row.querySelector('.ord-chk'); if(oc) oc.checked=true; }; });
   const next=sc.querySelector('.ac-next'); if(next) next.onclick=()=>{ const t=sc.querySelector('input[name="ac-type"]:checked'); const map={'行程變更同意書':'ConsentForm','脫隊確認書':'ConsentDrop','不就醫同意書':'ConsentNoMed','不報案同意書':'ConsentNoRep','代金領取同意書':'ConsentCash'}; const lbl=t?t.parentElement.textContent.trim():'行程變更同意書'; show(map[lbl]||'ConsentForm'); };
 }
+// 820px 寬的 iPad 畫面等比縮到手機寬度。
+// 舊版只在換頁時量一次高度：字型/圖片晚載入、展開收合、iOS 網址列伸縮都會讓高度對不上 → 畫面被切掉或跳動。
+// 新版：用 ResizeObserver 盯住目前畫面的內容高度，有變才重算；視窗只有「高度」變（iOS 網址列）時不動。
+let fitW = 0, fitObs = null, fitRaf = 0;
 function fit(){
-  const sec=document.querySelector('.screen.fixed.cur'); if(!sec) return;
-  const m=sec.querySelector('.mount'); m.style.transform='none';
-  const nat=m.offsetHeight;
-  // 左上角錨定縮放：整段寬度 = 視窗寬度，避免置中造成的負邊距與水平歪移 / 傾斜
-  const sc=Math.max(window.innerWidth/820, 0.1);
+  const sec=document.querySelector('.screen.fixed.cur');
+  document.querySelectorAll('.screen.fixed:not(.cur)').forEach(x=>{ x.style.width=''; x.style.height=''; });
+  if(!sec){ if(fitObs) fitObs.disconnect(); return; }
+  const m=sec.querySelector('.mount');
+  const vw=document.documentElement.clientWidth || window.innerWidth;
+  const sc=Math.max(vw/820, 0.1);
   m.style.transformOrigin='top left';
   m.style.transform='scale('+sc+')';
   sec.style.width=(820*sc)+'px';
-  sec.style.height=(nat*sc)+'px';
+  sec.style.height=Math.ceil(m.offsetHeight*sc)+'px';   // offsetHeight 不受 transform 影響，不必先歸零
   sec.style.margin='0 auto';
+  fitW = vw;
+  if(window.ResizeObserver){
+    if(!fitObs) fitObs = new ResizeObserver(()=>{ cancelAnimationFrame(fitRaf); fitRaf=requestAnimationFrame(fit); });
+    if(fitObs._el !== m){ fitObs.disconnect(); fitObs.observe(m); fitObs._el = m; }
+  }
 }
-window.addEventListener('resize', fit);
+window.addEventListener('resize', ()=>{ const vw=document.documentElement.clientWidth || window.innerWidth; if(vw!==fitW) fit(); });
+window.addEventListener('orientationchange', ()=>setTimeout(fit,250));
+window.addEventListener('load', fit);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 function bar() {
   document.getElementById('swNet').classList.toggle('on', S.online);
   document.getElementById('swOnline').classList.toggle('on', !S.paper);
@@ -3031,7 +3091,7 @@ function bar() {
   bp.textContent = S.productReady ? '產品部已完成' : '產品部完成';
   document.getElementById('btn18').classList.toggle('fill', S.after18);
   document.getElementById('btn24').classList.toggle('fill', S.after24);
-  document.getElementById('btnBack').disabled = navHist.length === 0;
+  document.getElementById('btnBack').disabled = navHist.length === 0 && !parentOf(S.screen);
 }
 function wireConfirm(scope) { const box = document.querySelector(scope); if (!box) return; const chks = box.querySelectorAll('.confchk'); const ok = box.querySelector('.ovok'); const upd = () => { if (ok) ok.classList.toggle('en', [...chks].every(c => c.checked)); }; chks.forEach(c => { c.onchange = upd; }); upd(); }
 function allConfirmed(scope) { const box = document.querySelector(scope); if (!box) return true; return [...box.querySelectorAll('.confchk')].every(c => c.checked); }
@@ -3102,7 +3162,7 @@ document.getElementById('stage').addEventListener('click', (e) => {
   e.preventDefault();
   const to = a.getAttribute('href').slice(1);
   if (to === 'noop') return;
-  if (to === 'back') { if (navHist.length) { goingBack = true; show(navHist.pop()); goingBack = false; } return; }
+  if (to === 'back') { goBack(); return; }
   if (['Spot','Restaurant','Hotel','Guide','Transport'].includes(to)) {
     if (a.classList.contains('item') && /^Daily/.test(S.screen)) { const nm = a.textContent.replace('≡','').trim(); S.curItem = nm; S.curBack = S.screen; S.formTitle[to] = nm; if (to === 'Transport') S.curTid = a.dataset.tid || null; if (to === 'Guide') { S.curGid = a.dataset.gid || null; S.formTitle[to] = null; } }
     else { S.formTitle[to] = null; if (to === 'Guide') S.curGid = null; }
@@ -3131,14 +3191,18 @@ document.getElementById('btn24').onclick = () => {
 };
 document.getElementById('btnBack').onclick = () => {
   if (S.screen === 'PreTour' && S.signed && !S.paper && !S.productReady && !inTour()) { goingBack = true; show('Contract'); goingBack = false; return; }
-  if (!navHist.length) return; goingBack = true; show(navHist.pop()); goingBack = false;
+  goBack();
 };
 document.getElementById('btnEntry').onclick = () => { navHist = []; show('Entry'); };
 document.getElementById('gnav').addEventListener('click', e => { const b = e.target.closest('.gtab'); if (b) show(b.dataset.go); });
 document.getElementById('btnReset').onclick = () => { rxStore = {}; Object.assign(S, { online: true, paper: false, productReady: false, after18: false, after24: false, signed: false, docOk: false, handoverDone: false, offlineDl: false, screen: 'Entry', hdChecked: hdAllDone(), spotDay: {}, formTitle: {}, extra: {}, addDay: null, itemTime: {}, curTid: null, curGid: null, rosterCtx: null, roChips: {} }); navHist = []; skipN = 0; log('已重置：所有狀態回到初始，回到入口頁。'); show('Entry'); };
 let skipN = 0;
 document.getElementById('btnSkip').onclick = () => { skipN++; if (skipN === 1) { S.signed = true; S.productReady = true; } else { S.docOk = true; S.hdChecked['交班總覽'] = true; S.handoverDone = true; } show(S.screen); };
-show('Entry');
+(function boot(){
+  const n = hashName(); routeMode = 'replace';
+  if (n) { applyPreset(n); show(n); } else show('Entry');
+  routeMode = 'push';
+})();
 </script>
 </body>
 </html>
