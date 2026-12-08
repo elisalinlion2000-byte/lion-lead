@@ -118,8 +118,8 @@ def pre_group(dep, no, name, pax):
 <div style="display:flex"><span class="k">旅客名單</span><span class="v">{pax} <span style="color:#999;font-size:14px">(KK/Join)</span></span></div>'''
 def pre_grid():
     return f'''<div class="fgrid">
-{fn('行程表','Itinerary','')}{fn('說明會資料','Meeting','sign')}{fn('團體大表','Roster','roster')}
-{fn('分房表','noop','tour')}{fn('交班文件','HandoverDone','ready')}{fn('同意書','Consent','done')}
+{fn('行程表','Itinerary','')}{fn('說明會資料','Meeting','')}{fn('團體大表','Roster','')}
+{fn('分房表','RoomExt','')}{fn('交班文件','HandoverDone','ready')}{fn('同意書','Consent','done')}
 {fn('日報表','Daily3','tour')}{fn('發送簡訊','SmsSend','sign')}
 </div>'''
 def pre_card(state, dep, no, name, pax, live=False):
@@ -466,8 +466,8 @@ off_inner = f'''<div style="width:820px;height:1180px;box-sizing:border-box;back
 (P/'ConsentOffline.dc.html').write_text(page_raw('同意書', AC_CSS, off_inner), encoding='utf-8')
 
 # ---------- 交班文件 三種狀態 ----------
-ITEMS = ['交班總覽','收件一覽表','開票名單','PNR','保單','合約書／手配書','說明會資料','Q 信箱','分房表','其他交班文件']
-LINKS = {'交班總覽':'HandoverOverview','收件一覽表':'HdRecv','開票名單':'HdTicket','PNR':'HdPnr','保單':'HdIns','合約書／手配書':'HdAgr','說明會資料':'HdBrief','Q 信箱':'HdQ','分房表':'HdRoom','團體名單':'HdList','旅客及同行聯絡資料表':'HdContact','其他交班文件':'HdOther'}
+ITEMS = ['交班總覽','收件一覽表','開票名單','PNR','保單','合約書／手配書','說明會資料','Q 信箱','分房表','團體大表','其他交班文件']
+LINKS = {'交班總覽':'HandoverOverview','收件一覽表':'HdRecv','開票名單':'HdTicket','PNR':'HdPnr','保單':'HdIns','合約書／手配書':'HdAgr','說明會資料':'HdBrief','Q 信箱':'HdQ','分房表':'HdRoom','團體大表':'Roster','團體名單':'HdList','旅客及同行聯絡資料表':'HdContact','其他交班文件':'HdOther'}
 ho_css = '''.it{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-radius:10px;font-size:18px}
 .it.on{background:#fff;color:#222;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .it.off{background:#E5E5E5;color:#777}
@@ -915,8 +915,14 @@ def ro_pax(i, cn, en, yr, g):
            else '<span style="color:#E8368A">♀</span>')
     def row(k, v, fc=''):
         return f'<div class="ro-row {fc}"><span class="rk">{k}</span><span class="rv">{v}</span></div>'
+    import json as _j, html as _h
+    _d = {'cn':cn,'en':en,'age':2026-yr,'g':1 if g else 0,'rid':rid,'birth':birth.split(' ')[0],'pp':pp,'ppexp':ppexp,
+          'tb':tb,'tbexp':tbexp,'ph':phone,'home':f'02-{2000+(i*37)%7999:04d}-{(i*5171+1000)%9000+1000:04d}','co':'02-7729-2600','ext':'9999',
+          'pnr':_pnr(i),'note':_stat[i % len(_stat)],'req':_reqs[i % len(_reqs)],'food':_foods[i % len(_foods)],'email':email,
+          'addr':'台灣台北市114內湖區石潭路151號','cname':f'{cn[0]}先生','rel':'家人','cph':cphone,'ctel':f'02-{2000+(i*53)%7999:04d}-{(i*3571+1000)%9000+1000:04d}','notes':'—'}
+    if cn == '李逸婕': _d['ph'] = '0988-096-305'
     return (
-        '<div class="ro-pax">'
+        f'<div class="ro-pax" data-pax="{_h.escape(_j.dumps(_d, ensure_ascii=False), quote=True)}">'
         f'<div class="ro-name">{cn}　<span class="age">{2026-yr}歲</span>　{gic}</div>'
         f'<div class="ro-latin">{en}</div>'
         '<div class="ro-sec">'

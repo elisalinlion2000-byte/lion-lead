@@ -79,6 +79,25 @@ body.paper .ho-tour{display:none!important}
 #dlProg .dlp-n{font-size:15px;color:#999}
 #roStick{position:fixed;top:0;left:0;right:0;display:none;z-index:55;background:#e9ecef;padding:13px 20px;font-size:17px;color:#222;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 #roStick .rs-txt .ro-i{color:#aaa;font-size:15px;font-weight:400}
+#roPaxSheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:67}
+#roPaxSheet.show{display:flex}
+#roPaxSheet .rps-panel{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-sizing:border-box;padding:16px 22px 24px}
+#roPaxSheet .rps-h{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:14px}
+#roPaxSheet .rps-h button{position:absolute;left:0;border:0;background:none;font-size:22px;color:#333;cursor:pointer;padding:0}
+#roPaxSheet .rps-h span{font-size:17px;font-weight:700}
+#roPaxSheet .rps-nm{font-size:19px;font-weight:700;color:#222}
+#roPaxSheet .rps-nm i{font-style:normal;font-weight:400;color:#999;margin:0 6px}
+#roPaxSheet .rps-en{font-size:16px;color:#444;margin-top:2px}
+#roPaxSheet .rps-hr{border:0;border-top:1px solid #e6e6e6;margin:12px 0}
+#roPaxSheet .rps-r{display:flex;gap:14px;font-size:16px;line-height:1.9;color:#222}
+#roPaxSheet .rps-k{width:50px;flex:none;color:#777}
+#roPaxSheet .rps-r.sub{padding-left:64px}
+#roPaxSheet .rps-r.sub .rps-k{width:38px}
+#roPaxSheet .rps-v b{font-weight:700}
+#roPaxSheet .lk{color:#2E9BD6;font-weight:700;text-decoration:underline}
+#roPaxSheet .ds{color:#E8363D;font-weight:700;margin-left:8px}
+#roPaxSheet .rps-ok{width:100%;margin-top:18px;padding:14px 0;background:#E8363D;border:0;border-radius:10px;color:#fff;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer}
+.ro-pax{cursor:pointer}
 #roOrderSheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:66}
 #roOrderSheet.show{display:flex}
 #roOrderSheet .ros-panel{background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:520px;box-sizing:border-box;padding:16px 22px 24px}
@@ -200,6 +219,7 @@ body.paper .ho-tour{display:none!important}
 <div id="rxSheet"><div class="rxs-panel"><div class="rxs-h"><button type="button" class="rxs-x">✕</button><span>選擇輸出方式</span></div><button type="button" class="rxs-opt" id="rxsPdf">儲存PDF檔案</button><button type="button" class="rxs-opt" id="rxsMail">寄送郵件給飯店</button><button type="button" class="rxs-opt red rxs-x">返回輸出預覽</button></div></div>
 <div class="overlay" id="rxEmail"><div class="box" style="align-items:stretch;text-align:left;gap:14px"><div style="font-size:18px;font-weight:700;color:#222">請輸入飯店的Email <span style="color:#E8363D">*</span></div><textarea id="rxEmailInput" placeholder="請輸入" style="width:100%;box-sizing:border-box;height:90px;border:1px solid #d7d7d7;border-radius:8px;padding:10px;font-size:16px;font-family:inherit;resize:none"></textarea><div style="display:flex;gap:14px"><button type="button" id="rxEmailCancel" style="flex:1;padding:12px 0;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#fff;border:1.5px solid #E8363D;color:#E8363D">取消</button><button type="button" id="rxEmailOk" style="flex:1;padding:12px 0;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#E8363D;border:0;color:#fff">確定</button></div></div></div>
 <div class="overlay" id="addSheet"><div class="box" style="gap:0;align-items:stretch;overflow:hidden"><div style="position:relative;text-align:center;font-size:19px;font-weight:700;padding:16px 0">新增<button type="button" id="addClose" style="position:absolute;left:14px;top:12px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;width:auto;height:auto">✕</button></div><button type="button" class="add-opt" data-add-go="Hotel">飯店</button><button type="button" class="add-opt" data-add-go="SpotSet">景點</button><button type="button" class="add-opt" data-add-go="Restaurant">餐廳</button><button type="button" class="add-opt" data-add-go="Guide">導遊</button><button type="button" class="add-opt" data-add-go="Transport">交通</button></div></div>
+<div class="overlay" id="rxRepConfirm"><div class="box" style="gap:18px"><div style="font-size:19px;color:#222">是否要取代現有內容？</div><div style="display:flex;gap:14px;width:100%"><button type="button" id="rxRepOk" style="flex:1;width:auto;height:44px;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#fff;border:1.5px solid #E8363D;color:#E8363D">確認</button><button type="button" id="rxRepNo" style="flex:1;width:auto;height:44px;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#E8363D;border:0;color:#fff">先不要</button></div></div></div>
 <div class="overlay" id="delConfirm"><div class="box" style="gap:18px"><div style="font-size:19px;color:#222">確定要刪除這筆行程嗎？<small>刪除後將從日報表移除</small></div><div style="display:flex;gap:14px;width:100%"><button type="button" id="delCancel" style="flex:1;width:auto;height:44px;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#fff;border:1.5px solid #E8363D;color:#E8363D">取消</button><button type="button" id="delOk" style="flex:1;width:auto;height:44px;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#E8363D;border:0;color:#fff">刪除</button></div></div></div>
 <div class="overlay sheet" id="timeSheet"><div class="box" style="align-items:stretch;text-align:left;gap:14px"><div style="font-size:18px;font-weight:700;color:#222">填寫起訖時間</div><div><div style="font-size:14px;color:#777;margin-bottom:4px">開始時間</div><input id="tsFrom" type="time" style="width:100%;min-width:0;box-sizing:border-box;height:48px;border:1px solid #d7d7d7;border-radius:8px;padding:0 12px;font-size:18px;font-family:inherit"></div><div><div style="font-size:14px;color:#777;margin-bottom:4px">結束時間</div><input id="tsTo" type="time" style="width:100%;min-width:0;box-sizing:border-box;height:48px;border:1px solid #d7d7d7;border-radius:8px;padding:0 12px;font-size:18px;font-family:inherit"></div><div style="display:flex;gap:14px"><button type="button" id="tsCancel" style="flex:1;width:auto;padding:12px 0;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#fff;border:1.5px solid #E8363D;color:#E8363D">取消</button><button type="button" id="tsOk" style="flex:1;width:auto;padding:12px 0;border-radius:8px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;background:#E8363D;border:0;color:#fff">確定</button></div></div></div>
 <div id="rxDaySheet"><div class="rxds-panel">
@@ -215,6 +235,7 @@ body.paper .ho-tour{display:none!important}
 <button type="button" class="rxds-ok rxds-x">確認</button>
 </div></div>
 <div id="roStick"><span class="rs-txt"></span></div>
+<div id="roPaxSheet"><div class="rps-panel"><div class="rps-h"><button type="button" class="rps-x">✕</button><span>旅客詳細資料</span></div><div id="rpsBody"></div><button type="button" class="ros-ok rps-ok rps-x">確認</button></div></div>
 <div id="roOrderSheet"><div class="ros-panel">
 <div class="ros-h"><button type="button" class="ros-x">✕</button><span>訂單詳細資料</span></div>
 <div class="ros-no"><b class="ros-ono">No. —</b> ｜ <span class="ros-cnt">— 位旅客</span></div>
@@ -262,7 +283,8 @@ function effectiveDay(name){ return (name in S.spotDay) ? S.spotDay[name] : (SPO
 let navHist = [], goingBack = false;
 let rxVer = '1';
 let rxRoomNos = [];
-const HD_ITEMS = ['交班總覽','收件一覽表','開票名單','PNR','保單','合約書／手配書','說明會資料','Q 信箱','分房表','其他交班文件'];
+let rxStore = {};
+const HD_ITEMS = ['交班總覽','收件一覽表','開票名單','PNR','保單','合約書／手配書','說明會資料','Q 信箱','分房表','團體大表','其他交班文件'];
 function hdAllDone(){ const skip=['交班總覽','收件一覽表','開票名單']; const o={}; HD_ITEMS.forEach(i=>{ if(!skip.includes(i)) o[i]=true; }); return o; }
 S.hdChecked = hdAllDone(); // 交班文件預設已確認，但保留交班總覽/收件一覽表/開票名單未確認供領隊操作
 const inTour = () => S.after18 && !S.after24;
@@ -422,6 +444,27 @@ function wireRoster(){
   const osheet=document.getElementById('roOrderSheet');
   if(osheet){ sc.querySelectorAll('.ro-oinfo').forEach(ic=>{ ic.onclick=(e)=>{ e.stopPropagation(); osheet.querySelector('.ros-ono').textContent='No. '+ic.dataset.order; osheet.querySelector('.ros-cnt').textContent=ic.dataset.cnt+' 位旅客'; osheet.classList.add('show'); }; });
     osheet.querySelectorAll('.ros-x').forEach(b=>b.onclick=()=>osheet.classList.remove('show')); }
+  // 點擊旅客：顯示旅客詳細資料（姓名、證件、聯絡人等皆依該旅客自動帶入，與團體大表卡片一致）
+  const psheet=document.getElementById('roPaxSheet');
+  if(psheet){ const tel=n=>n.replace(/-/g,''); const L=(n)=>'<a target="_top" href="tel:'+tel(n)+'" class="lk">'+n+'</a>';
+    psheet.querySelectorAll('.rps-x').forEach(b=>b.onclick=()=>psheet.classList.remove('show'));
+    psheet.onclick=e=>{ if(e.target===psheet) psheet.classList.remove('show'); };
+    sc.querySelectorAll('.ro-pax').forEach(card=>{ card.onclick=e=>{ if(e.target.closest('a')) return; let d; try{ d=JSON.parse(card.dataset.pax); }catch(_){ return; }
+      const r=(k,v,c)=>'<div class="rps-r'+(c?' '+c:'')+'"><span class="rps-k">'+k+'</span><span class="rps-v">'+v+'</span></div>';
+      const g=d.g?'<span style="color:#2E7CF6">♂</span>':'<span style="color:#E8368A">♀</span>'; const ds='<span class="ds">電說</span>';
+      document.getElementById('rpsBody').innerHTML=
+        '<div class="rps-nm">'+d.cn+'<i>|</i>'+d.age+'歲 '+g+'</div><div class="rps-en">'+d.en+'</div><hr class="rps-hr">'+
+        r('身分證','<b>'+d.rid+'</b>')+r('生日','<b>'+d.birth+'</b>')+r('護照','<b>'+d.pp+'</b> | '+d.ppexp)+r('台胞','<b>'+d.tb+'</b> | '+d.tbexp)+
+        r('手機',L(d.ph)+ds)+r('市話',L(d.home))+r('公司',L(d.co)+' <b>#'+d.ext+'</b>')+r('PNR','<b>'+d.pnr+'</b>')+'<hr class="rps-hr">'+
+        r('備註',d.note)+r('需求',d.req)+r('飲食',d.food)+'<hr class="rps-hr">'+
+        r('信箱',d.email)+r('地址',d.addr)+r('聯絡人','<b>'+d.cname+'</b> | <b>'+d.rel+'</b>')+
+        r('手機',L(d.cph),'sub')+r('市話',L(d.ctel),'sub')+r('公司',L(d.co)+' <b>#'+d.ext+'</b>','sub')+'<hr class="rps-hr">'+r('筆記',d.notes);
+      psheet.querySelector('.rps-panel').scrollTop=0; psheet.classList.add('show'); }; }); }
+  // 交班文件 > 團體大表：預設全部欄位勾選顯示，下方提供「資料無誤」確認
+  document.querySelectorAll('.ro-hdbar').forEach(e=>e.remove());
+  if((S.rosterCtx||'')==='handover'){ const bar=document.createElement('div'); bar.className='ro-hdbar'; bar.style.cssText='position:sticky;bottom:0;box-sizing:border-box;width:100%;margin-top:14px;padding:12px 16px 16px;background:#fff;border-top:1px solid #eee;text-align:center;z-index:5';
+    bar.innerHTML='<div style="color:#E8363D;font-size:14px;margin-bottom:8px">ⓘ 已預設顯示所有旅客資料，請逐一確認後按「資料無誤」</div><button type="button" style="width:100%;height:46px;border:0;border-radius:8px;background:#E8363D;color:#fff;font-size:19px;font-weight:700;font-family:inherit;cursor:pointer">團體大表資料無誤</button>';
+    bar.querySelector('button').onclick=()=>{ S.hdChecked['團體大表']=true; show('HandoverDone'); }; (sc.querySelector('.ro-wrap')||sc).appendChild(bar); }
   // 設定顯示項目：勾選要顯示的欄位
   const sheet=document.getElementById('roSheet');
   const setbtn=sc.querySelector('.ro-settings'); if(setbtn&&sheet) setbtn.onclick=()=>sheet.classList.add('show');
@@ -429,7 +472,7 @@ function wireRoster(){
     sheet.querySelectorAll('.ro-x').forEach(b=>b.onclick=()=>sheet.classList.remove('show'));
     // 預設勾選：護照、PNR、備註；出團前的 26EGD18BR-T 另外預先勾選「電說」。各團各自記住使用者的勾選
     const ctx=S.rosterCtx||'default'; const chips=[...sheet.querySelectorAll('.ro-chip')];
-    const dflt=['f-pp','f-pnr','f-remark'].concat(ctx==='26EGD18BR-T'?['f-ds']:[]);
+    const dflt=ctx==='handover' ? chips.map(c=>c.dataset.f) : ['f-pp','f-pnr','f-remark'].concat(ctx==='26EGD18BR-T'?['f-ds']:[]);
     const want=S.roChips[ctx]||dflt;
     chips.forEach(ch=>ch.classList.toggle('on', want.includes(ch.dataset.f)));
     chips.forEach(ch=>{ if(!ch.classList.contains('on')){ sc.querySelectorAll('.'+ch.dataset.f).forEach(el=>el.style.display='none'); } });
@@ -457,13 +500,32 @@ function wireRoomExt(name){
     const fin=sc.querySelector('.rsfinal'), finbox=sc.querySelector('.rsfinalbox');
     if(fin&&finbox){ fin.onclick=()=>{ const open=finbox.style.display!=='none'; finbox.style.display=open?'none':'block'; const c=fin.querySelector('.rsfchev'); if(c) c.textContent=open?'⌄':'⌃'; }; }
     if(dsheet){ dsheet.querySelectorAll('.rxds-x').forEach(b=>b.onclick=()=>dsheet.classList.remove('show'));
-      dsheet.querySelectorAll('.rxds-day').forEach(r=>{ r.onclick=()=>{ dsheet.querySelectorAll('.rxds-day .rxd-radio').forEach(x=>x.innerHTML=ROFF); r.querySelector('.rxd-radio').innerHTML=RON; if(dtrig) dtrig.innerHTML='第 '+r.dataset.d+' 天 | '+r.dataset.dt+' <span style="color:#999">⌄</span>'; rxApplyVer(r.dataset.d); dsheet.classList.remove('show'); }; }); }
+      dsheet.querySelectorAll('.rxds-day').forEach(r=>{ r.onclick=()=>{ rxSave(); dsheet.querySelectorAll('.rxds-day .rxd-radio').forEach(x=>x.innerHTML=ROFF); r.querySelector('.rxd-radio').innerHTML=RON; if(dtrig) dtrig.innerHTML='第 '+r.dataset.d+' 天 | '+r.dataset.dt+' <span style="color:#999">⌄</span>'; rxApplyVer(r.dataset.d); rxLoad(); dsheet.classList.remove('show'); }; }); }
     // 展開／收合房間
     sc.querySelectorAll('.rx-head').forEach(h=>{ h.onclick=(e)=>{ if(e.target.closest('.rx-no')) return; const b=h.parentNode.querySelector('.rx-body'); if(!b) return; const open=b.style.display!=='none'; b.style.display=open?'none':'block'; const c=h.querySelector('.rxchev'); if(c) c.textContent=open?'⌄':'⌃'; }; });
-    // 沿用：套用前一天房號
-    const apply=sc.querySelector('.rx-apply'); const carry=sc.querySelector('.rx-carry');
-    if(apply) apply.onclick=()=>{ const seq=[2501,2502,2503,2505,2506,2507,2508,2510,2511,2512,2515,2516,2517,2518]; sc.querySelectorAll('.rx-no').forEach((inp,i)=>{ inp.value=seq[i]!=null?seq[i]:(2501+i); inp.classList.remove('err'); }); if(carry) carry.style.display='none'; rxToast('已套用前一天房號'); };
-    const cx=sc.querySelector('.rx-carry-x'); if(cx) cx.onclick=()=>{ if(carry) carry.style.display='none'; rxToast('已取消沿用分房內容'); };
+    // 各天分房內容（房號＋房間備註）暫存；從第 4 天起可「沿用前一天已經分好的房號」
+    const curDay=()=>parseInt(((dtrig?dtrig.textContent:'').match(/第 (\d+) 天/)||[])[1]||'1',10);
+    const visCards=()=>{ const r=[...sc.querySelectorAll('.rx-rooms')].find(x=>x.style.display!=='none')||sc.querySelector('.rx-rooms'); return r?[...r.querySelectorAll('.rx-card')]:[]; };
+    const dayLabel=d=>{ const r=dsheet&&dsheet.querySelector('.rxds-day[data-d="'+d+'"]'); return '第 '+d+' 天｜'+(r?r.dataset.dt:''); };
+    window.rxSave=()=>{ rxStore[curDay()]=visCards().map(c=>({no:c.querySelector('.rx-no').value,note:(c.querySelector('.rx-note')||{}).value||''})); };
+    window.rxLoad=()=>{ const d=rxStore[curDay()]||[]; visCards().forEach((c,i)=>{ c.querySelector('.rx-no').value=(d[i]&&d[i].no)||''; c.querySelector('.rx-no').classList.remove('err'); const n=c.querySelector('.rx-note'); if(n) n.value=(d[i]&&d[i].note)||''; }); rxCarryShow(); };
+    sc.oninput=()=>rxSave();
+    // 「沿用前一天已經分好的房號？」：第 4 天起顯示
+    let carry=sc.querySelector('.rx-carry');
+    if(!carry){ carry=document.createElement('div'); carry.className='rx-carry'; carry.style.cssText='margin-top:14px;display:none;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e3e3e3;border-radius:10px;padding:10px 14px';
+      carry.innerHTML='<span style="font-size:17px;color:#222">沿用前一天已經分好的房號？</span><button type="button" class="rx-apply" style="background:#fff;color:#E8363D;border:1px solid #E8363D;border-radius:8px;padding:6px 16px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer">套用</button>';
+      const hotel=sc.querySelector('.rx-hotel'); hotel.parentNode.insertBefore(carry,hotel.nextSibling); }
+    window.rxCarryShow=()=>{ carry.style.display=(curDay()>=4)?'flex':'none'; };
+    rxCarryShow();
+    const doApply=()=>{ const prev=curDay()-1, d=rxStore[prev]||[]; const cards=visCards(); cards.forEach((c,i)=>{ if(!d[i]) return; c.querySelector('.rx-no').value=d[i].no; c.querySelector('.rx-no').classList.remove('err'); const n=c.querySelector('.rx-note'); if(n) n.value=d[i].note; }); rxSave(); rxToast('已套用 '+dayLabel(prev)+' 分房內容'); };
+    const rep=document.getElementById('rxRepConfirm');
+    carry.querySelector('.rx-apply').onclick=()=>{ const prev=curDay()-1, d=rxStore[prev]||[];
+      // 前一天房號沒有填寫完整 → 提醒，無法複製
+      if(d.length<visCards().length || d.some(x=>!x||!x.no.trim())){ modal('還有房號尚未填寫'); return; }
+      const filled=visCards().some(c=>c.querySelector('.rx-no').value.trim()||((c.querySelector('.rx-note')||{}).value||'').trim());
+      if(filled){ rep.classList.add('show'); } else { doApply(); } };
+    document.getElementById('rxRepOk').onclick=()=>{ rep.classList.remove('show'); doApply(); };
+    document.getElementById('rxRepNo').onclick=()=>rep.classList.remove('show');
     // 輸出分房表：驗證房號是否填寫完整
     const exp=sc.querySelector('.rx-export');
     if(exp) exp.onclick=()=>{ const rooms=[...sc.querySelectorAll('.rx-rooms')].find(r=>r.style.display!=='none')||sc.querySelector('.rx-rooms'); const cards=[...rooms.querySelectorAll('.rx-card')]; const empties=cards.filter(c=>{ const n=c.querySelector('.rx-no'); return !n.value.trim(); });
@@ -535,7 +597,9 @@ let tmTarget=null;
 function itemOf(tm){ const row=tm.closest('.tl'); const a=row&&row.querySelector('a.item'); return a?a.textContent.replace('≡','').trim():''; }
 function applyItemTime(name){ const sc=document.getElementById('s-'+name); if(!sc) return; sc.querySelectorAll('.tl').forEach(row=>{ const tm=row.querySelector('.tm'); const a=row.querySelector('a.item'); if(!tm||!a) return; const key=a.textContent.replace('≡','').trim(); const t=S.itemTime[key]; if(t){ tm.textContent=t; tm.style.color='#333'; } }); }
 function wireDailyTime(name){ const sc=document.getElementById('s-'+name); if(!sc) return; sc.querySelectorAll('.tm').forEach(tm=>{ tm.style.cursor='pointer'; tm.onclick=(e)=>{ e.preventDefault(); e.stopPropagation(); tmTarget=tm; S.timeItem=itemOf(tm); const t=S.itemTime[S.timeItem]||tm.textContent||''; const m=t.match(/(\d{1,2}:\d{2})\D+(\d{1,2}:\d{2})/); document.getElementById('tsFrom').value=m?m[1]:''; document.getElementById('tsTo').value=m?m[2]:''; document.getElementById('timeSheet').classList.add('show'); }; }); }
-function wireFormTime(name){ if(name!=='Spot'&&name!=='Restaurant') return; const sc=document.getElementById('s-'+name); if(!sc) return; const p=name==='Spot'?'sp':'rs'; const s=sc.querySelector('#'+p+'s'), e=sc.querySelector('#'+p+'e'); if(!s||!e) return; const key=S.curItem; const t=(key&&S.itemTime[key])||''; const m=t.match(/(\d{1,2}:\d{2})\D+(\d{1,2}:\d{2})/); if(m){ s.value=m[1]; e.value=m[2]; } const save=()=>{ if(!key) return; const sv=s.value.trim(), ev=e.value.trim(); S.itemTime[key]= (sv&&ev)?(sv+' 〜 '+ev):(sv||ev||''); }; s.addEventListener('input',save); s.addEventListener('change',save); e.addEventListener('input',save); e.addEventListener('change',save); }
+function wireFormTime(name){ if(name!=='Spot'&&name!=='Restaurant') return; const sc=document.getElementById('s-'+name); if(!sc) return; const p=name==='Spot'?'sp':'rs'; const s=sc.querySelector('#'+p+'s'), e=sc.querySelector('#'+p+'e'); if(!s||!e) return; const key=S.curItem; const t=(key&&S.itemTime[key])||''; const m=t.match(/(\d{1,2}:\d{2})\D+(\d{1,2}:\d{2})/); if(m){ s.value=m[1]; e.value=m[2]; } const save=()=>{ if(!key) return; const sv=s.value.trim(), ev=e.value.trim(); S.itemTime[key]= (sv&&ev)?(sv+' 〜 '+ev):(sv||ev||''); }; s.addEventListener('input',save); s.addEventListener('change',save); e.addEventListener('input',save); e.addEventListener('change',save);
+  // 點時鐘圖示：自動帶入「現在的時間」（抵達景點點一下開始時間、離開點一下結束時間）
+  [s,e].forEach(inp=>{ const ic=inp.parentNode.querySelector('svg'); if(!ic) return; ic.style.cssText+=';cursor:pointer;pointer-events:auto'; ic.setAttribute('role','button'); ic.setAttribute('aria-label','帶入現在時間'); ic.onclick=(ev)=>{ ev.preventDefault(); ev.stopPropagation(); const d=new Date(); inp.value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); inp.dispatchEvent(new Event('input',{bubbles:true})); }; }); }
 function wireDays(sc){ if(!sc) return; const inSheet=sc.querySelector('.daysheet'); if(inSheet) inSheet.style.display='none'; const trig=sc.querySelector('.daytrigger'); if(trig) trig.onclick=(e)=>{ e.preventDefault(); e.stopPropagation(); document.getElementById('daySheet').classList.add('show'); }; }
 function wireNotify(){
   const sc=document.getElementById('s-Notify'); if(!sc) return;
@@ -649,7 +713,7 @@ document.getElementById('stage').addEventListener('click', (e) => {
     if (a.classList.contains('item') && /^Daily/.test(S.screen)) { const nm = a.textContent.replace('≡','').trim(); S.curItem = nm; S.curBack = S.screen; S.formTitle[to] = nm; if (to === 'Transport') S.curTid = a.dataset.tid || null; if (to === 'Guide') { S.curGid = a.dataset.gid || null; S.formTitle[to] = null; } }
     else { S.formTitle[to] = null; if (to === 'Guide') S.curGid = null; }
   }
-  if (to === 'Roster') { const pc = (S.screen === 'PreTour') ? a.closest('.pcard') : null; const nv = pc && pc.querySelector('a.v'); S.rosterCtx = nv ? nv.textContent.trim() : 'default'; }
+  if (to === 'Roster') { const pc = (S.screen === 'PreTour') ? a.closest('.pcard') : null; const nv = pc && pc.querySelector('a.v'); S.rosterCtx = (S.screen === 'HandoverDone') ? 'handover' : (nv ? nv.textContent.trim() : 'default'); }
   if (to === 'DailyAdd') { if (/^Daily[123]$/.test(S.screen)) S.addDay = S.screen; document.getElementById('addSheet').classList.add('show'); return; }
   show(to);
 });
@@ -677,7 +741,7 @@ document.getElementById('btnBack').onclick = () => {
 };
 document.getElementById('btnEntry').onclick = () => { navHist = []; show('Entry'); };
 document.getElementById('gnav').addEventListener('click', e => { const b = e.target.closest('.gtab'); if (b) show(b.dataset.go); });
-document.getElementById('btnReset').onclick = () => { Object.assign(S, { online: true, paper: false, productReady: false, after18: false, after24: false, signed: false, docOk: false, handoverDone: false, offlineDl: false, screen: 'Entry', hdChecked: hdAllDone(), spotDay: {}, formTitle: {}, extra: {}, addDay: null, itemTime: {}, curTid: null, curGid: null, rosterCtx: null, roChips: {} }); navHist = []; skipN = 0; log('已重置：所有狀態回到初始，回到入口頁。'); show('Entry'); };
+document.getElementById('btnReset').onclick = () => { rxStore = {}; Object.assign(S, { online: true, paper: false, productReady: false, after18: false, after24: false, signed: false, docOk: false, handoverDone: false, offlineDl: false, screen: 'Entry', hdChecked: hdAllDone(), spotDay: {}, formTitle: {}, extra: {}, addDay: null, itemTime: {}, curTid: null, curGid: null, rosterCtx: null, roChips: {} }); navHist = []; skipN = 0; log('已重置：所有狀態回到初始，回到入口頁。'); show('Entry'); };
 let skipN = 0;
 document.getElementById('btnSkip').onclick = () => { skipN++; if (skipN === 1) { S.signed = true; S.productReady = true; } else { S.docOk = true; S.hdChecked['交班總覽'] = true; S.handoverDone = true; } show(S.screen); };
 show('Entry');
