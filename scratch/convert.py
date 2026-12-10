@@ -50,11 +50,10 @@ html = (html.replace('/_blob/2d1a352066225910e77963930d4bbb98', 'splash.png')
             .replace('/_blob/28cc5208405c081ca4eaf1cc7f53e26d', 'appicon.png')
             .replace('/_blob/ded9e556750bd49e79cc013301aa5e1a', 'login-bg.jpg'))
 import shutil
-shutil.copy(str(ROOT) + '/assets/splash.png', str(ROOT) + '/sim/splash.png')
-shutil.copy(str(ROOT) + '/assets/appicon.png', str(ROOT) + '/sim/appicon.png')
-shutil.copy(str(ROOT) + '/scratch/login-bg.jpg', str(ROOT) + '/sim/login-bg.jpg')
-shutil.copy(str(ROOT) + '/assets/lionlead-logo.jpg', str(ROOT) + '/sim/lionlead-logo.jpg')
-(ROOT / 'sim/index.html').write_text(html, encoding='utf-8')
-shutil.copy(str(ROOT / 'sim/index.html'), str(ROOT / 'index.html'))  # GitHub Pages 由 repo 根目錄發佈
+shutil.copy(str(ROOT) + '/assets/splash.png', str(ROOT) + '/v-teiy5g9z/splash.png')
+shutil.copy(str(ROOT) + '/assets/appicon.png', str(ROOT) + '/v-teiy5g9z/appicon.png')
+shutil.copy(str(ROOT) + '/scratch/login-bg.jpg', str(ROOT) + '/v-teiy5g9z/login-bg.jpg')
+shutil.copy(str(ROOT) + '/assets/lionlead-logo.jpg', str(ROOT) + '/v-teiy5g9z/lionlead-logo.jpg')
+(ROOT / 'v-teiy5g9z/index.html').write_text(html, encoding='utf-8')  # 假畫面改由此資料夾發佈；根目錄 index.html 與 sim/ 為「工作坊任務已結束」頁，勿覆蓋
 print(len(screens), 'screens', len(html)//1024, 'KB')
 
