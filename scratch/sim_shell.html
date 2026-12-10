@@ -913,7 +913,8 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('input', () => { if (curTask) setTimeout(tkCheck, 60); }, true);
 let curTask = null;
-function taskKey(){ const k = decodeURIComponent(location.hash.replace(/^#/, '')).trim().toLowerCase(); return TASKS[k] ? k : null; }
+const TASKS_ON = false;   // 工作坊任務已關閉（#task1~#task4 顯示空白頁）；要重開改成 true
+function taskKey(){ if (!TASKS_ON) return null; const k = decodeURIComponent(location.hash.replace(/^#/, '')).trim().toLowerCase(); return TASKS[k] ? k : null; }
 function tkRender(){
   const t = TASKS[curTask]; const boxes = [...document.querySelectorAll('#tkList li')];
   const n = boxes.filter(b => b.classList.contains('ok')).length, all = n === boxes.length;
@@ -939,6 +940,7 @@ function startTask(k){
 }
 (function boot(){
   const k = taskKey(); if (k) { startTask(k); return; }
+  if (/^#task\d/i.test(location.hash)) { document.body.innerHTML = ''; document.body.className = ''; document.body.style.cssText = 'background:#fff'; return; }   // 任務連結已關閉：整頁空白
   const n = hashName(); routeMode = 'replace';
   if (n) { applyPreset(n); show(n); } else show('Entry');
   routeMode = 'push';
