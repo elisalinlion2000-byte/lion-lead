@@ -4,7 +4,7 @@
 
 線上版（GitHub Pages）：https://elisalinlion2000-byte.github.io/lion-lead/
 
-## 工作坊任務連結（各一個 QR code）— 已關閉（連結顯示空白頁；要重開把 `TASKS_ON` 改成 true）
+## 工作坊任務連結（各一個 QR code）— 已關閉（連結顯示「工作坊任務已結束」；要重開把 `TASKS_ON` 改成 true）
 
 | 任務 | 連結 | 起點 |
 |---|---|---|

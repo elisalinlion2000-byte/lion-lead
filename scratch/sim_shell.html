@@ -913,7 +913,7 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('input', () => { if (curTask) setTimeout(tkCheck, 60); }, true);
 let curTask = null;
-const TASKS_ON = false;   // 工作坊任務已關閉（#task1~#task4 顯示空白頁）；要重開改成 true
+const TASKS_ON = false;   // 工作坊任務已關閉（#task1~#task4 顯示「工作坊任務已結束」）；要重開改成 true
 function taskKey(){ if (!TASKS_ON) return null; const k = decodeURIComponent(location.hash.replace(/^#/, '')).trim().toLowerCase(); return TASKS[k] ? k : null; }
 function tkRender(){
   const t = TASKS[curTask]; const boxes = [...document.querySelectorAll('#tkList li')];
@@ -940,7 +940,7 @@ function startTask(k){
 }
 (function boot(){
   const k = taskKey(); if (k) { startTask(k); return; }
-  if (/^#task\d/i.test(location.hash)) { document.body.innerHTML = ''; document.body.className = ''; document.body.style.cssText = 'background:#fff'; return; }   // 任務連結已關閉：整頁空白
+  if (/^#task\d/i.test(location.hash)) { document.body.className = ''; document.body.style.cssText = 'margin:0;background:#fff'; document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font:600 22px/1.5 -apple-system,\'PingFang TC\',\'Noto Sans TC\',sans-serif;color:#333;text-align:center;padding:24px">工作坊任務已結束</div>'; return; }   // 任務連結已關閉
   const n = hashName(); routeMode = 'replace';
   if (n) { applyPreset(n); show(n); } else show('Entry');
   routeMode = 'push';
