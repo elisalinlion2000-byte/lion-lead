@@ -68,6 +68,12 @@ body.paper .ho-tour{display:none!important}
 #rxSheet .rxs-h span{font-size:19px;font-weight:700}
 #rxSheet .rxs-opt{display:block;width:100%;box-sizing:border-box;padding:16px 0;margin-top:12px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;font-size:19px;font-family:inherit;color:#222;cursor:pointer}
 #rxSheet .rxs-opt.red{border-color:#E8363D;color:#E8363D;font-weight:700}
+#telSheet{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35);padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+#telSheet.show{display:flex}
+#telSheet .ts-box{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;animation:tsUp .22s ease-out}
+#telSheet button{display:block;width:100%;height:56px;border:0;border-radius:14px;background:rgba(250,250,250,.97);color:#007AFF;font-size:20px;font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;cursor:pointer}
+#telSheet #tsCancel{font-weight:600}
+@keyframes tsUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 #rxToast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#333;color:#fff;padding:12px 24px;border-radius:24px;font-size:16px;display:none;z-index:80;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #rxToast.show{display:block}
 #dlProg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:75}
@@ -2606,7 +2612,7 @@ body.task-mode #tkFab{display:flex}
 <button type="button" class="ro-ok ro-x">確認</button>
 </div></div>
 <div id="dlProg"><div class="dlp-box"><div class="dlp-spin"></div><div class="dlp-t">正在下載...</div><div class="dlp-n">0/12 (0%)</div></div></div>
-<div id="rxToast"></div>
+<div id="rxToast"></div><div id="telSheet"><div class="ts-box"><button type="button" id="tsCall"></button><button type="button" id="tsCancel">取消</button></div></div>
 <div class="overlay" id="ovRep"><div class="box" style="align-items:stretch;text-align:left;gap:14px">
 <div style="font-size:18px;font-weight:700">請簡述您遇到的問題 <span style="color:#E8363D">*</span></div>
 <textarea id="ovRepText" placeholder="請輸入" style="width:100%;height:150px;border:1px solid #ddd;border-radius:6px;padding:10px;font-family:inherit;font-size:15px;resize:none;box-sizing:border-box;background:#F2F2F2"></textarea>
@@ -3300,7 +3306,6 @@ function tkCheck(){
 }
 document.addEventListener('click', e => {
   if (!curTask) return;
-  if (e.target.closest('a[href^="tel:"]')) { TK.tel = true; e.preventDefault(); rxToast('📞 撥號中…（模擬）'); }
   if (e.target.closest('#rxEmailOk')) TK.emailed = true;
   if (e.target.closest('#dbSave')) TK.dailySaved = true;
   setTimeout(tkCheck, 60);
@@ -3333,6 +3338,21 @@ function startTask(k){
   document.getElementById('tkOv').classList.add('show');
 }
 window.addEventListener('hashchange', () => { if (!TASKS_ON && /^#task\d/i.test(location.hash)) location.reload(); });   // 在主畫面改成 #taskN 也一樣只顯示結束字樣
+// ── 撥打電話：模擬手機跳出的【撥打 電話號碼／取消】──
+(function(){
+  const sh = document.getElementById('telSheet'); if (!sh) return;
+  const close = () => sh.classList.remove('show');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="tel:"]'); if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    const num = (a.textContent || '').trim() || a.getAttribute('href').slice(4);
+    document.getElementById('tsCall').textContent = '撥打 ' + num;
+    sh.classList.add('show');
+  }, true);
+  document.getElementById('tsCall').onclick = () => { close(); if (typeof TK !== 'undefined') TK.tel = true; rxToast('📞 撥號中…（模擬）'); if (typeof tkCheck === 'function') setTimeout(tkCheck, 60); };
+  document.getElementById('tsCancel').onclick = close;
+  sh.addEventListener('click', e => { if (e.target === sh) close(); });
+})();
 (function boot(){
   const k = taskKey(); if (k) { startTask(k); return; }
   if (/^#task\d/i.test(location.hash)) { document.body.className = ''; document.body.style.cssText = 'margin:0;background:#fff'; document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font:600 22px/1.5 -apple-system,\'PingFang TC\',\'Noto Sans TC\',sans-serif;color:#333;text-align:center;padding:24px">工作坊任務已結束</div>'; return; }   // 任務連結已關閉
