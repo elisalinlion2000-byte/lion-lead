@@ -3277,6 +3277,7 @@ const TASKS = {
       { t: '填寫日報表', done: () => TK.dailySaved || (/^Daily/.test(S.curBack || '') && ['Spot','Restaurant','Hotel','Guide','Transport'].includes(S.screen)) } ] },
 };
 function tkCheck(){
+  return;   // 不追蹤進度：任務清單只列出來給學員看
   if (!curTask) return;
   // 分房表：目前天數、房號
   const rx = document.querySelector('#s-RoomExt.cur');
@@ -3319,7 +3320,7 @@ function tkRender(){
   const n = boxes.filter(b => b.classList.contains('ok')).length, all = n === boxes.length;
   document.querySelector('#tkOv .tk-card').classList.toggle('all', all);
   const fab = document.getElementById('tkFab'); fab.classList.toggle('done', all);
-  fab.textContent = all ? '任務 ' + t.no + ' 完成 ✓' : '任務 ' + t.no + '　' + n + '/' + boxes.length;
+  fab.textContent = '任務 ' + t.no + '　清單';
 }
 function startTask(k){
   curTask = k; const t = TASKS[k];
