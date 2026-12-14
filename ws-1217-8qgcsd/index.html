@@ -187,6 +187,8 @@ body.paper .ho-tour{display:none!important}
 body.task-mode .ctl, body.task-mode #btnSkip{display:none!important}
 #tkFab{position:fixed;right:10px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:90;display:none;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(232,119,34,.94);color:#fff;font-size:13px;font-weight:700;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 #tkFab.done{background:#2E9E5B}
+#tkHome{position:fixed;right:10px;bottom:calc(134px + env(safe-area-inset-bottom));z-index:90;display:none;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,255,255,.96);color:#E8363D;font-size:13px;font-weight:700;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
+body.task-mode #tkHome{display:flex}
 body.task-mode #tkFab{display:flex}
 #tkOv{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:20px}
 #tkOv.show{display:flex}
@@ -2552,7 +2554,7 @@ body.task-mode #tkFab{display:flex}
 </div>
 <button class="gtab" data-go="Mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</button>
 </nav>
-<button type="button" id="tkFab" aria-label="打開任務清單"></button>
+<button type="button" id="tkFab" aria-label="打開任務清單"></button><button type="button" id="tkHome" aria-label="回任務選單" onclick="location.href=location.pathname"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>任務選單</button>
 <div id="tkOv" role="dialog" aria-modal="true"><div class="tk-card"><div class="tk-head"><span class="tk-no" id="tkNo"></span><span class="tk-title" id="tkTitle"></span></div><div class="tk-hint" id="tkHint"></div><ul class="tk-list" id="tkList"></ul><div class="tk-done">任務完成，做得好！</div><div class="tk-btns"><button type="button" id="tkRestart">重新開始</button><button type="button" id="tkGo">開始</button></div></div></div>
 <div id="dayBar"><button type="button" id="dbSave">儲存草稿</button><span id="dbSubmit">提交日報表</span></div>
 <div id="rollBar"><span>全部 <b id="rcAll">5</b></span><span>已到 <b id="rcIn">0</b></span><span>未到 <b id="rcOut">5</b></span></div>
