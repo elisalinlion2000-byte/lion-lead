@@ -72,7 +72,7 @@ body.paper .ho-tour{display:none!important}
 #telSheet.show{display:flex}
 #telSheet .ts-box{width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;animation:tsUp .22s ease-out}
 #telSheet button{display:block;width:100%;height:56px;border:0;border-radius:14px;background:rgba(250,250,250,.97);color:#007AFF;font-size:20px;font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;cursor:pointer}
-#telSheet #tsCancel{font-weight:600}
+#telSheet #telCancel{font-weight:600}
 @keyframes tsUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 #rxToast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#333;color:#fff;padding:12px 24px;border-radius:24px;font-size:16px;display:none;z-index:80;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 #rxToast.show{display:block}
@@ -2614,7 +2614,7 @@ body.task-mode #tkFab{display:flex}
 <button type="button" class="ro-ok ro-x">確認</button>
 </div></div>
 <div id="dlProg"><div class="dlp-box"><div class="dlp-spin"></div><div class="dlp-t">正在下載...</div><div class="dlp-n">0/12 (0%)</div></div></div>
-<div id="rxToast"></div><div id="telSheet"><div class="ts-box"><button type="button" id="tsCall"></button><button type="button" id="tsCancel">取消</button></div></div>
+<div id="rxToast"></div><div id="telSheet"><div class="ts-box"><button type="button" id="telCall"></button><button type="button" id="telCancel">取消</button></div></div>
 <div class="overlay" id="ovRep"><div class="box" style="align-items:stretch;text-align:left;gap:14px">
 <div style="font-size:18px;font-weight:700">請簡述您遇到的問題 <span style="color:#E8363D">*</span></div>
 <textarea id="ovRepText" placeholder="請輸入" style="width:100%;height:150px;border:1px solid #ddd;border-radius:6px;padding:10px;font-family:inherit;font-size:15px;resize:none;box-sizing:border-box;background:#F2F2F2"></textarea>
@@ -3354,11 +3354,11 @@ window.addEventListener('hashchange', () => location.reload());   // 工作坊�
     const a = e.target.closest('a[href^="tel:"]'); if (!a) return;
     e.preventDefault(); e.stopPropagation();
     const num = (a.textContent || '').trim() || a.getAttribute('href').slice(4);
-    document.getElementById('tsCall').textContent = '撥打 ' + num;
+    document.getElementById('telCall').textContent = '撥打 ' + num;
     sh.classList.add('show');
   }, true);
-  document.getElementById('tsCall').onclick = () => { close(); if (typeof TK !== 'undefined') TK.tel = true; rxToast('📞 撥號中…（模擬）'); if (typeof tkCheck === 'function') setTimeout(tkCheck, 60); };
-  document.getElementById('tsCancel').onclick = close;
+  document.getElementById('telCall').onclick = () => { close(); if (typeof TK !== 'undefined') TK.tel = true; rxToast('📞 撥號中…（模擬）'); if (typeof tkCheck === 'function') setTimeout(tkCheck, 60); };
+  document.getElementById('telCancel').onclick = close;
   sh.addEventListener('click', e => { if (e.target === sh) close(); });
 })();
 // ── 工作坊專用：12/24 09:00–12:40（台北時間）開放，其餘時間顯示「工作坊任務已結束」──
