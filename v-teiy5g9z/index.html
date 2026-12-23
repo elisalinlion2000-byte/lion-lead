@@ -2908,13 +2908,18 @@ window.addEventListener('scroll', roSticky, {passive:true});
 function wireDayBar(name){ const isDay=/^Daily[123]$/.test(name); const isRoll=(name==='RosterRollcall'); const isSpot=(name==='SpotSet'); document.getElementById('dayBar').classList.toggle('show', isDay); document.getElementById('rollBar').classList.toggle('show', isRoll); document.getElementById('spotDoneBar').classList.toggle('show', isSpot); document.body.style.paddingBottom=(isDay||isRoll||isSpot)?'74px':''; if(isDay){ const sc=document.getElementById('s-'+name); [...sc.querySelectorAll('div')].forEach(d=>{ if(d.children.length===2 && /儲存草稿/.test(d.textContent) && /提交日報表/.test(d.textContent)) d.style.display='none'; }); } if(isSpot){ const b=document.querySelector('#s-SpotSet [data-act="spotsetDone"]'); if(b&&b.parentElement) b.parentElement.style.display='none'; } }
 function wireRollcall(){ const sc=document.getElementById('s-RosterRollcall'); if(!sc) return;
   const boxes=[...sc.querySelectorAll('.card .chk input[type="checkbox"]')]; const total=boxes.length;
+  // 點名狀態記在 S.roll（依團別），切換畫面／模式回來仍保留
+  const rk=S.curGid||S.curTid||'default'; S.roll=S.roll||{}; const saved=S.roll[rk]||[];
+  const setLab=(b)=>{ const lab=b.closest('.chk'); if(lab&&lab.lastChild) lab.lastChild.textContent=b.checked?'已到':'未到'; };
+  boxes.forEach((b,i)=>{ b.checked=!!saved[i]; setLab(b); });
+  const save=()=>{ S.roll[rk]=boxes.map(b=>b.checked); };
   // 隱藏畫板內的統計列（僅比對統計列本身：剛好 3 個 span 子項、各含一個 b），改用畫面固定底欄
   [...sc.querySelectorAll('div')].forEach(d=>{ if(d.children.length===3 && [...d.children].every(c=>c.tagName==='SPAN' && c.querySelector('b')) && /全部/.test(d.textContent) && /已到/.test(d.textContent)) d.style.display='none'; });
   const all=document.getElementById('rcAll'), inb=document.getElementById('rcIn'), outb=document.getElementById('rcOut');
   const upd=()=>{ const arr=boxes.filter(b=>b.checked).length; all.textContent=total; inb.textContent=arr; outb.textContent=total-arr; };
-  boxes.forEach(b=>{ const lab=b.closest('.chk'); b.onchange=()=>{ if(lab&&lab.lastChild) lab.lastChild.textContent=b.checked?'已到':'未到'; upd(); }; });
+  boxes.forEach(b=>{ const lab=b.closest('.chk'); b.onchange=()=>{ if(lab&&lab.lastChild) lab.lastChild.textContent=b.checked?'已到':'未到'; save(); upd(); }; });
   const resetBtn=[...sc.querySelectorAll('button')].find(b=>/重新點名/.test(b.textContent));
-  if(resetBtn) resetBtn.onclick=()=>{ boxes.forEach(b=>{ b.checked=false; const lab=b.closest('.chk'); if(lab&&lab.lastChild) lab.lastChild.textContent='未到'; }); upd(); };
+  if(resetBtn) resetBtn.onclick=()=>{ boxes.forEach(b=>{ b.checked=false; const lab=b.closest('.chk'); if(lab&&lab.lastChild) lab.lastChild.textContent='未到'; }); save(); upd(); };
   upd(); }
 function wireRoster(){
   const sc=document.getElementById('s-Roster'); if(!sc) return;
